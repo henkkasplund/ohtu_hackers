@@ -11,6 +11,7 @@ Article Reference Can Be Submitted
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  CBH91
+    Select Options By    select#tag_name    label    Gradu
     Fill Text  id=author  Allan Collins and John Seely Brown and Ann Holum
     Fill Text  id=title  Cognitive apprenticeship: making thinking visible
     Fill Text  id=journal  American Educator
@@ -20,6 +21,7 @@ Article Reference Can Be Submitted
 
     Click  button >> text=Tallenna artikkeli
     Get Url  ==  ${HOME_URL}/
+
     Get Text  tbody tr  *=  CBH91
     Get Text  tbody tr  *=  American Educator
     Get Text  tbody tr  *=  Artikkeli
@@ -62,6 +64,7 @@ Add Article Reference
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  CBH91
+    Select Options By    select#tag_name    label    Gradu
     Fill Text  id=author  Allan Collins and John Seely Brown and Ann Holum
     Fill Text  id=title  Cognitive apprenticeship: making thinking visible
     Fill Text  id=journal  American Educator
