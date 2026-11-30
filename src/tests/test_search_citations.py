@@ -5,7 +5,10 @@ from sqlalchemy import text
 
 from config import app, db
 from entities.citation import Citation
-from repositories.citation_repository import search_citations
+from repositories.citation_repository import (
+    get_citations_by_tag,
+    search_citations,
+)
 
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 
@@ -105,6 +108,24 @@ class TestSearchCitations(unittest.TestCase):
         results = search_citations()
         self.assertEqual(len(results), 3)
 
+    def test_search_by_tag_returns_matching_citations(self):
+        db.session.execute(
+            text("""
+                UPDATE citations
+                SET tag = 'Project'
+                WHERE citation_key = 'Kalle18'
+            """)
+        )
+        db.session.commit()
 
-if __name__ == "__main__":
-    unittest.main()
+        results = get_citations_by_tag("Project")
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].citation_key, "Kalle18")
+        self.assertEqual(results[0].tag, "Project")
+        self.assertEqual(results[0].reference_type_display_name, "Kirja")
+
+    def test_search_by_tag_returns_empty_list_for_unknown_tag(self):
+        results = get_citations_by_tag("Unknown")
+
+        self.assertEqual(results, [])
