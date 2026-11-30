@@ -146,8 +146,18 @@ def delete_reference(citation_id):
 @app.route("/download")
 def download_references():
     references = citation_repository.get_all_citations()
+    selected_tag = request.args.get("tag")
+    tags = citation_repository.get_all_tags()
+
+    if selected_tag:
+        references = citation_repository.get_citations_by_tag(selected_tag)
+    else:
+        references = citation_repository.get_all_citations()
+
     bibtex = [create_bibtex(ref) for ref in references]
-    return render_template("download.html", bibtex=bibtex)
+    return render_template(
+        "download.html", bibtex=bibtex, tags=tags, selected_tag=selected_tag
+    )
 
 
 @app.route("/add_tag", methods=["POST"])
@@ -166,7 +176,14 @@ def add_tag():
 
 @app.route("/download/references.bib")
 def download_references_bibtex():
+    selected_tag = request.args.get("tag")
     references = citation_repository.get_all_citations()
+    bibtex_file = create_bibtex_file(references)
+
+    if selected_tag:
+        references = citation_repository.get_citations_by_tag(selected_tag)
+    else:
+        references = citation_repository.get_all_citations()
     bibtex_file = create_bibtex_file(references)
     return Response(
         bibtex_file,
