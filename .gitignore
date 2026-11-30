@@ -13,4 +13,4 @@ report.html
 possu.sh
 secret.env
 playwright-log.txt
-.github/copilot-instructions.md
+.github/copilot-instructions.md.coverage
