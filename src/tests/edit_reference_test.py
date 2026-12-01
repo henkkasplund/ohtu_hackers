@@ -151,7 +151,3 @@ class TestReferenceEditing(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         update_book.assert_not_called()
         update_article.assert_not_called()
-
-
-if __name__ == "__main__":
-    unittest.main()
