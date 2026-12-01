@@ -12,6 +12,7 @@ Book Reference Can Be Submitted
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  Martin09
+    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  Clean Code
     Fill Text  id=year  2008
@@ -35,6 +36,7 @@ Book Reference With Blank Title Is Rejected
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  Martin09
+    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  ${SPACE}
     Fill Text  id=year  2008
@@ -49,6 +51,7 @@ Book Reference With Zero Year Is Rejected
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  Martin09
+    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  Clean Code
     Fill Text  id=year  0000
@@ -129,6 +132,12 @@ BibTeX File Contains Saved References
     Should Contain  ${content}  @book{Martin09,
     Should Contain  ${content}  title = {Clean Code}
 
+Long Title Is Truncated In Reference List
+    Add Book Reference  Martin09  Clean Code: A Handbook of Agile Software Craftsmanship
+    Go To  ${HOME_URL}
+    Get Text  tbody tr  *=  ...
+    Get Attribute  td[title^="Clean Code: A Handbook"]  title  ==  Clean Code: A Handbook of Agile Software Craftsmanship
+
 *** Keywords ***
 Add Book Reference
     [Arguments]  ${key}  ${title}
@@ -136,9 +145,9 @@ Add Book Reference
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
     Fill Text  id=citation_key  ${key}
+    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  ${title}
     Fill Text  id=year  2008
     Fill Text  id=publisher  Prentice Hall
     Click  button >> text=Tallenna kirja
-
