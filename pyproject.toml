@@ -22,6 +22,7 @@ dev = [
     "robotframework-browser-batteries (>=20.5.0)",
     "pytest (>=8.4.2,<10.0.0)",
     "pylint>=4.1.4",
+    "coverage>=7.18.0",
 ]
 
 [tool.uv]
@@ -36,4 +37,18 @@ disable = [
     "too-many-arguments",
     "too-many-positional-arguments",
     "too-few-public-methods"
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+omit = [
+    "src/app.py",
+    "src/config.py",
+    "src/index.py",
+    "src/db_helper.py",
+    "src/repositories/*",
+    "src/entities/*",
+    "src/tests/*",
+    "src/story_tests/*",
 ]
