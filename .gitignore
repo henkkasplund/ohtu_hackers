@@ -14,3 +14,7 @@ possu.sh
 secret.env
 playwright-log.txt
 coverage.xml
+.github/copilot-instructions.md.coverage
+.coverage
+coverage.xml
+htmlcov/

@@ -34,8 +34,29 @@ Inproceedings Reference Can Be Edited
     Go To  ${HOME_URL}
     Get Text  tbody tr  *=  Other
 
+Inproceedings Reference With Blank Booktitle Is Rejected
+    Add Inproceedings Reference  booktitle=${SPACE}
+    Get Text  body  *=  pakollisia
+
+Inproceedings Reference With Zero Year Is Rejected
+    Add Inproceedings Reference  year=0000
+    Get Text  body  *=  Vuoden täytyy olla kokonaisluku väliltä
+
+Inproceedings Reference With Existing Key Is Rejected
+    Add Inproceedings Reference
+    Get Url  ==  ${HOME_URL}/
+
+    Add Inproceedings Reference  booktitle=Toinen julkaisu
+    Get Text  body  *=  Viiteavain 'VPL11' on jo käytössä!
+
+    Go To  ${HOME_URL}/
+    Get Element Count  tbody tr  ==  1
+    Click  text=VPL11
+    Get Text  pre  *=  booktitle = {SIGCSE '11: Proceedings of the 42nd SIGCSE technical symposium on Computer science education}
+
 *** Keywords ***
 Add Inproceedings Reference
+    [Arguments]  ${booktitle}=SIGCSE '11: Proceedings of the 42nd SIGCSE technical symposium on Computer science education  ${year}=2011
     Go To  ${HOME_URL}/add_reference
     Select Options By  id=reference_type_name  label  Konferenssiviite
     Click  button >> text=Valitse
@@ -44,7 +65,7 @@ Add Inproceedings Reference
     Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Vihavainen, Arto and Paksula, Matti and Luukkainen, Matti
     Fill Text  id=title  Extreme Apprenticeship Method in Teaching Programming for Beginners.
-    Fill Text  id=year  2011
-    Fill Text  id=booktitle  SIGCSE '11: Proceedings of the 42nd SIGCSE technical symposium on Computer science education
+    Fill Text  id=year  ${year}
+    Fill Text  id=booktitle  ${booktitle}
 
     Click  button >> text=Tallenna konferenssiviite

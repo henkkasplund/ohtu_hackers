@@ -331,3 +331,34 @@ def search_citations(author=None, year=None):
         )
         for row in citations
     ]
+
+
+def get_citations_by_tag(tag_name):
+    sql = text("""
+        SELECT c.id, c.citation_key, c.tag, c.author, c.title, c.year, c.publisher,
+               c.booktitle, c.journal, c.volume, c.pages,
+                c.reference_type_name, rt.display_name
+        FROM citations c
+        JOIN reference_types rt ON c.reference_type_name = rt.name
+        WHERE c.tag = :tag_name
+        ORDER BY c.id DESC
+    """)
+    citations = db.session.execute(sql, {"tag_name": tag_name}).fetchall()
+    return [
+        Citation(
+            citation_id=row.id,
+            citation_key=row.citation_key,
+            tag=row.tag,
+            author=row.author,
+            title=row.title,
+            year=row.year,
+            publisher=row.publisher,
+            booktitle=row.booktitle,
+            journal=row.journal,
+            volume=row.volume,
+            pages=row.pages,
+            reference_type_name=row.reference_type_name,
+            reference_type_display_name=row.display_name,
+        )
+        for row in citations
+    ]

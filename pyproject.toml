@@ -38,3 +38,17 @@ disable = [
     "too-many-positional-arguments",
     "too-few-public-methods"
 ]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+omit = [
+    "src/app.py",
+    "src/config.py",
+    "src/index.py",
+    "src/db_helper.py",
+    "src/repositories/*",
+    "src/entities/*",
+    "src/tests/*",
+    "src/story_tests/*",
+]
