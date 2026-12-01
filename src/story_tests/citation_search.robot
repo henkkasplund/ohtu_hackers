@@ -1,0 +1,104 @@
+*** Settings ***
+Resource          resource.robot
+Suite Setup       Run Keywords    Set Suite Variable    ${HEADLESS}    true    AND    Set Suite Variable    ${DELAY}    0ms    AND    Open And Configure Browser
+Suite Teardown    Close Browser
+Test Setup        Reset Application
+
+*** Test Cases ***
+Search Citations By Partial Author Case-Insensitively
+    Add Tag    cs
+    Add Tag    latex
+    Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
+    Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
+
+    Go To    ${HOME_URL}/
+    Fill Text    input[name="author"]    knuth
+    Click    button >> text=Hae
+
+    Get Text    body    *=    TAOCP Vol 1
+    ${body}=    Get Text    body
+    Should Not Contain    ${body}    LaTeX Guide
+
+Search Citations By Exact Year
+    Add Tag    cs
+    Add Tag    alg
+    Add Tag    latex
+    Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
+    Create Sample Book Citation    dijkstra1968    Edsger Dijkstra    Go To Harmful    1968    ACM    alg
+    Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
+
+    Go To    ${HOME_URL}/
+    Fill Text    input[name="year"]    1968
+    Click    button >> text=Hae
+
+    Get Text    body    *=    TAOCP Vol 1
+    Get Text    body    *=    Go To Harmful
+    ${body}=    Get Text    body
+    Should Not Contain    ${body}    LaTeX Guide
+
+Search Citations By Combined Author And Year
+    Add Tag    cs
+    Add Tag    latex
+    Create Sample Book Citation    knuth1968    Donald E. Knuth    First Knuth    1968    Addison-Wesley    cs
+    Create Sample Book Citation    knuth1973    Donald E. Knuth    Sorting Search    1973    Addison-Wesley    cs
+    Create Sample Book Citation    lamport1973    Leslie Lamport    Early Lamport    1973    Addison-Wesley    latex
+
+    Go To    ${HOME_URL}/
+    Fill Text    input[name="author"]    Knuth
+    Fill Text    input[name="year"]    1973
+    Click    button >> text=Hae
+
+    Get Text    body    *=    Sorting Search
+    ${body}=    Get Text    body
+    Should Not Contain    ${body}    First Knuth
+    Should Not Contain    ${body}    Early Lamport
+
+Empty Search Returns All Citations
+    Add Tag    cs
+    Add Tag    latex
+    Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
+    Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
+
+    Go To    ${HOME_URL}/
+    Click    button >> text=Hae
+
+    Get Text    body    *=    TAOCP Vol 1
+    Get Text    body    *=    LaTeX Guide
+
+Search With No Matching Results
+    Add Tag    cs
+    Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
+
+    Go To    ${HOME_URL}/
+    Fill Text    input[name="author"]    nonexistent_author
+    Fill Text    input[name="year"]    1999
+    Click    button >> text=Hae
+
+    Get Text    body    *=    Hakuehdoilla ei löytynyt viitteitä.
+    ${body}=    Get Text    body
+    Should Not Contain    ${body}    TAOCP Vol 1
+
+Non-Numeric Year Query Parameter Still Filters By Author
+    Add Tag    cs
+    Add Tag    latex
+    Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
+    Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
+
+    Go To    ${HOME_URL}/?author=Lamport&year=not-a-year
+
+    Get Text    body    *=    LaTeX Guide
+    ${body}=    Get Text    body
+    Should Not Contain    ${body}    TAOCP Vol 1
+
+*** Keywords ***
+Create Sample Book Citation
+    [Arguments]    ${key}    ${author}    ${title}    ${year}    ${publisher}    ${tag}
+    Go To    ${HOME_URL}/add_reference?reference_type_name=book
+    Fill Text    input[name="citation_key"]    ${key}
+    Select Options By    select[name="tag_name"]    value    ${tag}
+    Fill Text    input[name="author"]    ${author}
+    Fill Text    input[name="title"]    ${title}
+    Fill Text    input[name="year"]    ${year}
+    Fill Text    input[name="publisher"]    ${publisher}
+    Click    button >> text=Tallenna kirja
+    Get Url    ==    ${HOME_URL}/
