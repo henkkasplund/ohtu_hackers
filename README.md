@@ -1,3 +1,5 @@
+[![codecov](https://codecov.io/gh/henkkasplund/ohtu_hackers/graph/badge.svg?token=69XX0M8HNY)](https://codecov.io/gh/henkkasplund/ohtu_hackers)
+
 # ohtu_hackers
 ohtu 2026 miniproject
 
@@ -8,6 +10,11 @@ ohtu 2026 miniproject
 ## Backlogit
 
 [Projektin backlogit](https://github.com/users/henkkasplund/projects/1/views/1)
+
+## Testikattavuus
+[Testikattavuusraportti (Codecov)](https://codecov.io/gh/henkkasplund/ohtu_hackers)
+
+Kattavuus mitataan vain yksikkötestattavista tiedostoista. Flask-reitit, tietokantakerros ja entiteetit on rajattu pois (`pyproject.toml`, `[tool.coverage.run]`), koska niitä testataan Robot-hyväksymistesteillä.
 
 ## Definition of done
 
