@@ -32,6 +32,8 @@ Kattavuus mitataan vain yksikkötestattavista tiedostoista. Flask-reitit, tietok
 ### Luo tietokannat 
 + uv run python src/db_helper.py
 ### Käynnistys 
-+ uv run flask --app src/app run  
++ uv run flask --app src/index run --port 5001
+
 Tai
-+ uv run flask --app src/app run --debug
++ uv run flask --app src/index run --debug --port 5001
+
