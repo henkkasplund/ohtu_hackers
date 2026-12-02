@@ -2,7 +2,13 @@ import unittest
 from unittest.mock import patch
 
 from entities.citation import Citation
-from util import UserInputError, validate_reference
+from util import (
+    UserInputError,
+    create_article_citation,
+    create_book_citation,
+    create_inproceedings_citation,
+    validate_reference,
+)
 
 
 class TestReferenceValidation(unittest.TestCase):
@@ -42,6 +48,19 @@ class TestReferenceValidation(unittest.TestCase):
             ),
             reference_type_name="inproceedings",
         )
+
+    def test_comment_is_read_from_forms_for_all_reference_types(self):
+        form_data = {"comment": "Form comment"}
+        creators = (
+            create_book_citation,
+            create_article_citation,
+            create_inproceedings_citation,
+        )
+
+        for create_citation in creators:
+            with self.subTest(create_citation=create_citation.__name__):
+                citation = create_citation(form_data)
+                self.assertEqual(citation.comment, "Form comment")
 
     @patch("util.citation_repository.citation_key_exists", return_value=False)
     def test_valid_book_does_not_raise_error(self, mock_exists):
@@ -134,6 +153,20 @@ class TestReferenceValidation(unittest.TestCase):
 
     def test_missing_book_tag_raises_error(self):
         self.valid_book.tag = "   "
+
+        with self.assertRaises(UserInputError):
+            validate_reference(self.valid_book)
+
+    @patch("util.citation_repository.citation_key_exists", return_value=False)
+    def test_comment_over_200_characters_raises_error(self, _mock_exists):
+        self.valid_book.comment = "x" * 201
+
+        with self.assertRaises(UserInputError):
+            validate_reference(self.valid_book)
+
+    @patch("util.citation_repository.citation_key_exists", return_value=False)
+    def test_comment_over_four_lines_raises_error(self, _mock_exists):
+        self.valid_book.comment = "one\ntwo\nthree\nfour\nfive"
 
         with self.assertRaises(UserInputError):
             validate_reference(self.valid_book)

@@ -6,8 +6,16 @@ from sqlalchemy import text
 from config import app, db
 from entities.citation import Citation
 from repositories.citation_repository import (
+    get_all_citations,
     get_citations_by_tag,
+    get_citation_by_id,
+    save_article,
+    save_book,
+    save_inproceedings,
     search_citations,
+    update_article,
+    update_book,
+    update_inproceedings,
 )
 
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
@@ -41,7 +49,8 @@ class TestSearchCitations(unittest.TestCase):
                     journal TEXT,
                     volume TEXT,
                     pages TEXT,
-                    reference_type_name TEXT NOT NULL
+                    reference_type_name TEXT NOT NULL,
+                    comment TEXT
                 )
             """)
         )
@@ -59,12 +68,13 @@ class TestSearchCitations(unittest.TestCase):
         db.session.execute(
             text("""
                 INSERT INTO citations (
-                    citation_key, tag, author, title, year, publisher, reference_type_name
+                    citation_key, tag, author, title, year, publisher,
+                    reference_type_name, comment
                 )
                 VALUES
-                    ('Jesse08', 'Gradu', 'Roope Ojala', 'PuuSaunat', 2008, 'Otava', 'book'),
-                    ('Kalle18', 'Gradu', 'Hessu Tassu', 'Reissumies', 2018, 'Ressu', 'book'),
-                    ('Markku97', 'Gradu', 'Väinö Kontti', 'Juusto ja Viini', 1997, 'FineDining', 'book')
+                    ('Jesse08', 'Gradu', 'Roope Ojala', 'PuuSaunat', 2008, 'Otava', 'book', 'Testikommentti'),
+                    ('Kalle18', 'Gradu', 'Hessu Tassu', 'Reissumies', 2018, 'Ressu', 'book', NULL),
+                    ('Markku97', 'Gradu', 'Väinö Kontti', 'Juusto ja Viini', 1997, 'FineDining', 'book', NULL)
             """)
         )
         db.session.commit()
@@ -90,6 +100,7 @@ class TestSearchCitations(unittest.TestCase):
         self.assertEqual(results[0].tag, "Gradu")
         self.assertEqual(results[0].author, "Roope Ojala")
         self.assertEqual(results[0].reference_type_display_name, "Kirja")
+        self.assertEqual(results[0].comment, "Testikommentti")
 
     def test_search_by_author_and_year(self):
         results = search_citations(author="Hessu", year=2018)
@@ -107,6 +118,86 @@ class TestSearchCitations(unittest.TestCase):
     def test_search_with_no_filters_returns_all(self):
         results = search_citations()
         self.assertEqual(len(results), 3)
+
+    def test_comments_are_saved_updated_and_returned_for_each_type(self):
+        citations = [
+            (
+                Citation(
+                    citation_key="CommentBook",
+                    tag="Gradu",
+                    author="Book Author",
+                    title="Book Title",
+                    year="2020",
+                    publisher="Publisher",
+                    reference_type_name="book",
+                    comment="Kirjan kommentti",
+                ),
+                save_book,
+                update_book,
+            ),
+            (
+                Citation(
+                    citation_key="CommentArticle",
+                    tag="Gradu",
+                    author="Article Author",
+                    title="Article Title",
+                    year="2021",
+                    journal="Journal",
+                    reference_type_name="article",
+                    comment="Artikkelin kommentti",
+                ),
+                save_article,
+                update_article,
+            ),
+            (
+                Citation(
+                    citation_key="CommentProceedings",
+                    tag="Gradu",
+                    author="Proceedings Author",
+                    title="Proceedings Title",
+                    year="2022",
+                    booktitle="Conference",
+                    reference_type_name="inproceedings",
+                    comment="Konferenssin kommentti",
+                ),
+                save_inproceedings,
+                update_inproceedings,
+            ),
+        ]
+
+        for citation, save, update in citations:
+            with self.subTest(reference_type=citation.reference_type_name):
+                save(citation)
+                saved = next(
+                    reference
+                    for reference in get_all_citations()
+                    if reference.citation_key == citation.citation_key
+                )
+                self.assertEqual(saved.comment, citation.comment)
+
+                citation.comment = f"Päivitetty: {citation.comment}"
+                update(saved.citation_id, citation)
+
+                self.assertEqual(
+                    get_citation_by_id(saved.citation_id).comment,
+                    citation.comment,
+                )
+                self.assertEqual(
+                    next(
+                        reference
+                        for reference in search_citations(author=citation.author)
+                        if reference.citation_key == citation.citation_key
+                    ).comment,
+                    citation.comment,
+                )
+                self.assertEqual(
+                    next(
+                        reference
+                        for reference in get_citations_by_tag("Gradu")
+                        if reference.citation_key == citation.citation_key
+                    ).comment,
+                    citation.comment,
+                )
 
     def test_search_by_tag_returns_matching_citations(self):
         db.session.execute(
