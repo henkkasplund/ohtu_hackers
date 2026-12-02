@@ -27,7 +27,7 @@ def get_all_citations():
     result = db.session.execute(
         text("""
             SELECT c.id, c.citation_key, c.tag, c.author, c.title, c.year, c.publisher,
-            c.booktitle, c.journal, c.volume, c.pages,
+            c.booktitle, c.journal, c.volume, c.pages, c.url, c.urldate,
             c.reference_type_name, c.comment, rt.display_name
             FROM citations c
             JOIN reference_types rt ON c.reference_type_name = rt.name
@@ -47,6 +47,8 @@ def get_all_citations():
             journal=row.journal,
             volume=row.volume,
             pages=row.pages,
+            url=row.url,
+            urldate=row.urldate,
             reference_type_name=row.reference_type_name,
             reference_type_display_name=row.display_name,
             comment=row.comment,
@@ -138,6 +140,34 @@ def save_inproceedings(inproceedings):
     db.session.commit()
 
 
+def save_online(online):
+    sql = text("""
+        INSERT INTO citations (
+            citation_key, tag, author, title, year, url, urldate,
+            reference_type_name, comment
+        )
+        VALUES (
+            :citation_key, :tag, :author, :title, :year, :url, :urldate,
+            :reference_type_name, :comment
+        )
+    """)
+    db.session.execute(
+        sql,
+        {
+            "citation_key": online.citation_key,
+            "tag": online.tag,
+            "author": online.author,
+            "title": online.title,
+            "year": int(online.year),
+            "url": online.url,
+            "urldate": online.urldate,
+            "reference_type_name": online.reference_type_name,
+            "comment": online.comment,
+        },
+    )
+    db.session.commit()
+
+
 def citation_key_exists(citation_key):
     sql = text("SELECT 1 FROM citations WHERE citation_key = :citation_key")
     result = db.session.execute(sql, {"citation_key": citation_key}).fetchone()
@@ -159,7 +189,7 @@ def citation_key_exists_except(citation_key, citation_id):
 def get_citation_by_id(citation_id):
     sql = text("""
         SELECT c.id, c.citation_key, c.tag, c.author, c.title, c.year, c.publisher,
-               c.booktitle, c.journal, c.volume, c.pages,
+               c.booktitle, c.journal, c.volume, c.pages, c.url, c.urldate,
                c.reference_type_name, c.comment, rt.display_name
         FROM citations c
         JOIN reference_types rt ON c.reference_type_name = rt.name
@@ -182,6 +212,8 @@ def get_citation_by_id(citation_id):
         journal=row.journal,
         volume=row.volume,
         pages=row.pages,
+        url=row.url,
+        urldate=row.urldate,
         reference_type_name=row.reference_type_name,
         reference_type_display_name=row.display_name,
         comment=row.comment,
@@ -282,6 +314,38 @@ def update_inproceedings(citation_id, inproceedings):
     db.session.commit()
 
 
+def update_online(citation_id, online):
+    sql = text("""
+        UPDATE citations
+        SET citation_key = :citation_key,
+            tag = :tag,
+            author = :author,
+            title = :title,
+            year = :year,
+            url = :url,
+            urldate = :urldate,
+            reference_type_name = :reference_type_name,
+            comment = :comment
+        WHERE id = :citation_id
+    """)
+    db.session.execute(
+        sql,
+        {
+            "citation_id": citation_id,
+            "citation_key": online.citation_key,
+            "tag": online.tag,
+            "author": online.author,
+            "title": online.title,
+            "year": int(online.year),
+            "url": online.url,
+            "urldate": online.urldate,
+            "reference_type_name": online.reference_type_name,
+            "comment": online.comment,
+        },
+    )
+    db.session.commit()
+
+
 def delete_citation(citation_id):
     sql = text("DELETE FROM citations WHERE id = :id")
     db.session.execute(sql, {"id": citation_id})
@@ -317,7 +381,7 @@ def search_citations(author=None, year=None):
 
     sql = text(f"""
         SELECT c.id, c.citation_key, c.tag, c.author, c.title, c.year, c.publisher,
-        c.booktitle, c.journal, c.volume, c.pages,
+        c.booktitle, c.journal, c.volume, c.pages, c.url, c.urldate,
         c.reference_type_name, c.comment, rt.display_name
         FROM citations c
         JOIN reference_types rt ON c.reference_type_name = rt.name
@@ -339,6 +403,8 @@ def search_citations(author=None, year=None):
             journal=row.journal,
             volume=row.volume,
             pages=row.pages,
+            url=row.url,
+            urldate=row.urldate,
             reference_type_name=row.reference_type_name,
             reference_type_display_name=row.display_name,
             comment=row.comment,
@@ -350,7 +416,7 @@ def search_citations(author=None, year=None):
 def get_citations_by_tag(tag_name):
     sql = text("""
         SELECT c.id, c.citation_key, c.tag, c.author, c.title, c.year, c.publisher,
-               c.booktitle, c.journal, c.volume, c.pages,
+               c.booktitle, c.journal, c.volume, c.pages, c.url, c.urldate,
                 c.reference_type_name, c.comment, rt.display_name
         FROM citations c
         JOIN reference_types rt ON c.reference_type_name = rt.name
@@ -371,6 +437,8 @@ def get_citations_by_tag(tag_name):
             journal=row.journal,
             volume=row.volume,
             pages=row.pages,
+            url=row.url,
+            urldate=row.urldate,
             reference_type_name=row.reference_type_name,
             reference_type_display_name=row.display_name,
             comment=row.comment,

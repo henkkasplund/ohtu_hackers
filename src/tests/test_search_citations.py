@@ -50,6 +50,8 @@ class TestSearchCitations(unittest.TestCase):
                     volume TEXT,
                     pages TEXT,
                     reference_type_name TEXT NOT NULL,
+                    url TEXT,
+                    urldate TEXT,
                     comment TEXT
                 )
             """)

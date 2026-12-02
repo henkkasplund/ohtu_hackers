@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS citations (
     volume TEXT,
     pages TEXT,
     publisher TEXT,
+    url TEXT,
+    urldate TEXT,
     reference_type_name TEXT NOT NULL,
     comment TEXT,
     FOREIGN KEY (reference_type_name) REFERENCES reference_types(name)

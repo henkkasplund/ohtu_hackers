@@ -7,6 +7,8 @@ FIELDS = [
     "pages",
     "year",
     "publisher",
+    "url",
+    "urldate",
 ]
 
 

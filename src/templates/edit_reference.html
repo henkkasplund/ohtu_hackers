@@ -4,7 +4,7 @@
 
 <h3>Viitetyyppi: {{ reference.reference_type_display_name }}</h3>
 
-{% if selected_type in ("book", "article", "inproceedings") %}
+{% if selected_type in ("book", "article", "inproceedings", "online") %}
   <form action="/references/{{ reference.citation_id }}/edit_reference" method="POST">
     <input type="hidden" name="reference_type_name" value="{{ selected_type }}">
 
@@ -65,6 +65,16 @@
         <label for="booktitle">Julkaisun nimi (Booktitle):</label>
         <input type="text" id="booktitle" name="booktitle" value="{{ reference.booktitle or '' }}" required>
       </div>
+    {% elif selected_type == "online" %}
+      <div>
+        <label for="url">URL:</label>
+        <input type="url" id="url" name="url" value="{{ reference.url or '' }}" required>
+      </div>
+
+      <div>
+        <label for="urldate">Viitattu (Urldate):</label>
+        <input type="date" id="urldate" name="urldate" value="{{ reference.urldate or '' }}" required>
+      </div>
     {% endif %}
 
     <div>
@@ -79,6 +89,8 @@
         Muokkaa artikkeli
       {% elif selected_type == "inproceedings" %}
         Muokkaa konferenssiviite
+      {% elif selected_type == "online" %}
+        Muokkaa verkkoviite
       {% endif %}
     </button>
   </form>

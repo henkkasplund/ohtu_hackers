@@ -48,6 +48,16 @@ class TestReferenceValidation(unittest.TestCase):
             ),
             reference_type_name="inproceedings",
         )
+        self.valid_online = Citation(
+            citation_key="Web2024",
+            tag="Gradu",
+            author="Ada Lovelace",
+            title="Notes on computing",
+            year="2024",
+            reference_type_name="online",
+        )
+        self.valid_online.url = "https://example.com/notes"
+        self.valid_online.urldate = "2024-12-01"
 
     def test_comment_is_read_from_forms_for_all_reference_types(self):
         form_data = {"comment": "Form comment"}
@@ -181,3 +191,57 @@ class TestReferenceValidation(unittest.TestCase):
 
         with self.assertRaises(UserInputError):
             validate_reference(self.valid_inproceedings)
+
+    def test_online_reference_validation(self):
+        with patch(
+            "util.citation_repository.citation_key_exists",
+            return_value=False,
+        ) as mock_exists:
+            validate_reference(self.valid_online)
+            mock_exists.assert_called_once_with("Web2024")
+
+        for field in (
+            "citation_key",
+            "author",
+            "title",
+            "year",
+            "url",
+            "urldate",
+        ):
+            original_value = getattr(self.valid_online, field)
+            setattr(self.valid_online, field, "   ")
+
+            with self.subTest(field=field), self.assertRaisesRegex(
+                UserInputError, "Verkkoviitteen kaikki kentät ovat pakollisia"
+            ):
+                validate_reference(self.valid_online)
+
+            setattr(self.valid_online, field, original_value)
+
+        for url in ("javascript:alert(1)", "ftp://example.com", "/relative"):
+            original_url = self.valid_online.url
+            self.valid_online.url = url
+            with self.subTest(url=url), self.assertRaisesRegex(
+                UserInputError, "URL-osoitteen täytyy olla http- tai https-osoite"
+            ):
+                validate_reference(self.valid_online)
+            self.valid_online.url = original_url
+
+        for year in ("0", "-1", "1991.5", "ei-luku", "3000"):
+            with self.subTest(year=year), self.assertRaisesRegex(
+                UserInputError, "Vuoden täytyy olla kokonaisluku väliltä"
+            ):
+                self.valid_online.year = year
+                validate_reference(self.valid_online)
+
+        self.valid_online.year = "2024"
+        with (
+            patch(
+                "util.citation_repository.citation_key_exists",
+                return_value=True,
+            ),
+            self.assertRaisesRegex(
+                UserInputError, "Viiteavain 'Web2024' on jo käytössä!"
+            ),
+        ):
+            validate_reference(self.valid_online)
