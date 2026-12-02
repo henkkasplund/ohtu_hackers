@@ -99,3 +99,10 @@ table {
 .table-wrapper {
   overflow-x: auto;
 }
+
+.comment-cell {
+  max-width: 250px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: left;
+}
