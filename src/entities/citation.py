@@ -14,6 +14,7 @@ class Citation:
         publisher=None,
         reference_type_display_name=None,
         tag=None,
+        comment=None,
     ):
         self.citation_id = citation_id
         self.citation_key = citation_key
@@ -28,6 +29,7 @@ class Citation:
         self.publisher = publisher
         self.reference_type_display_name = reference_type_display_name
         self.tag = tag
+        self.comment = comment
 
     def __str__(self):
         return f"{self.citation_key}: {self.author}, {self.title} ({self.year})"
