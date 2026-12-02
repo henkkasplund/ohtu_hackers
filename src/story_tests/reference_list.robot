@@ -23,6 +23,17 @@ Tag Is Shown In Reference List
     Add Book  Martin09  Clean Code
     Get Text  tbody tr  *=  Gradu
 
+Comment Is Saved And Can Be Edited
+    Add Book  Martin09  Clean Code  Initial comment
+    Click  text=Martin09
+    Get Text  tbody tr  *=  Initial comment
+
+    Click  button >> text=Muokkaa
+    Get Text  id=comment  ==  Initial comment
+    Fill Text  id=comment  Updated comment
+    Click  button >> text=Muokkaa kirja
+    Get Text  tbody tr  *=  Updated comment
+
 Long Title Is Truncated And Full Title Is Shown On Hover
     Add Book  Martin09  Clean Code: A Handbook of Agile Software Craftsmanship
     Get Text  tbody tr  *=  ...
@@ -37,7 +48,7 @@ Reference Page Shows All Fields
 
 *** Keywords ***
 Add Book
-    [Arguments]  ${key}  ${title}
+    [Arguments]  ${key}  ${title}  ${comment}=${EMPTY}
     Go To  ${HOME_URL}/add_reference
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
@@ -47,5 +58,6 @@ Add Book
     Fill Text  id=title  ${title}
     Fill Text  id=year  2008
     Fill Text  id=publisher  Prentice Hall
+    Fill Text  id=comment  ${comment}
     Click  button >> text=Tallenna kirja
     Go To  ${HOME_URL}
