@@ -25,6 +25,7 @@
                 {% endif %}
                 <th>Tyyppi</th>
                 <th>Tagi</th>
+                <th>Kommentti</th>
             </tr>
         </thead>
         <tbody>
@@ -44,6 +45,7 @@
                 {% endif %}
                 <td>{{ reference.reference_type_display_name }}</td>
                 <td>{{ reference.tag or "" }}</td>
+                <td class="comment-cell">{{ reference.comment or "" }}</td>
             </tr>
         </tbody>
     </table>
