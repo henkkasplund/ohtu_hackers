@@ -24,6 +24,7 @@ def create_book_citation(form_data):
     title = form_data.get("title", "").strip()
     year = form_data.get("year", "").strip()
     publisher = form_data.get("publisher", "").strip()
+    comment = form_data.get("comment", "").strip()
 
     return Citation(
         citation_key=citation_key,
@@ -33,6 +34,7 @@ def create_book_citation(form_data):
         year=year,
         reference_type_name="book",
         publisher=publisher,
+        comment=comment,
     )
 
 
@@ -45,6 +47,7 @@ def create_article_citation(form_data):
     journal = form_data.get("journal", "").strip()
     volume = form_data.get("volume", "").strip()
     pages = form_data.get("pages", "").strip()
+    comment = form_data.get("comment", "").strip()
 
     return Citation(
         citation_key=citation_key,
@@ -56,6 +59,7 @@ def create_article_citation(form_data):
         journal=journal,
         volume=volume,
         pages=pages,
+        comment=comment,
     )
 
 
@@ -66,6 +70,7 @@ def create_inproceedings_citation(form_data):
     title = form_data.get("title", "").strip()
     year = form_data.get("year", "").strip()
     booktitle = form_data.get("booktitle", "").strip()
+    comment = form_data.get("comment", "").strip()
 
     return Citation(
         citation_key=citation_key,
@@ -75,6 +80,7 @@ def create_inproceedings_citation(form_data):
         year=year,
         reference_type_name="inproceedings",
         booktitle=booktitle,
+        comment=comment,
     )
 
 
@@ -93,6 +99,15 @@ def validate_volume_and_pages(citation):
         raise UserInputError(
             "Anna sivunumero tai sivuväli (esim. 38 tai 38-46)!"
         )
+
+
+def validate_comment(comment):
+    if not comment:
+        return
+    if len(comment) > 200:
+        raise UserInputError("Kommentin pituus ei saa ylittää 200 merkkiä!")
+    if len(comment.splitlines()) > 4:
+        raise UserInputError("Kommentti ei saa ylittää 4 riviä!")
 
 
 def validate_reference(citation, exclude_citation_id=None):
@@ -162,3 +177,4 @@ def validate_reference(citation, exclude_citation_id=None):
         raise UserInputError(
             f"Viiteavain '{citation.citation_key}' on jo käytössä!"
         )
+    validate_comment(citation.comment)

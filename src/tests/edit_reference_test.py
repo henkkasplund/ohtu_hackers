@@ -20,6 +20,7 @@ class TestReferenceEditing(unittest.TestCase):
             reference_type_name="book",
             publisher="Prentice Hall",
             reference_type_display_name="Kirja",
+            comment="Existing comment",
         )
         self.article_reference = Citation(
             citation_id=self.citation_id,
@@ -56,6 +57,7 @@ class TestReferenceEditing(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Viitetyyppi: Kirja", response.data)
         self.assertIn(b'value="Martin09"', response.data)
+        self.assertIn(b"Existing comment</textarea>", response.data)
         self.assertNotIn(b'id="reference_type_name"', response.data)
         self.assertIn(b'id="tag_name"', response.data)
         get_citation.assert_called_once_with(self.citation_id)
@@ -76,6 +78,7 @@ class TestReferenceEditing(unittest.TestCase):
             "title": "Clean Coder",
             "year": "2011",
             "publisher": "Prentice Hall",
+            "comment": "Updated comment",
         }
         with (
             patch(
@@ -98,6 +101,7 @@ class TestReferenceEditing(unittest.TestCase):
         )
         self.assertEqual(updated_book.citation_key, "Martin10")
         self.assertEqual(updated_book.reference_type_name, "book")
+        self.assertEqual(updated_book.comment, "Updated comment")
 
     def test_post_updates_article(self):
         form_data = {

@@ -64,8 +64,13 @@
       <div>
         <label for="booktitle">Julkaisun nimi (Booktitle):</label>
         <input type="text" id="booktitle" name="booktitle" value="{{ reference.booktitle or '' }}" required>
-      </div>  
+      </div>
     {% endif %}
+
+    <div>
+      <label for="comment">Kommentti (Comment):</label><br>
+      <textarea id="comment" name="comment" rows="4" cols="50" maxlength="200" style="resize: none; overflow: hidden;">{{ reference.comment or '' }}</textarea>
+    </div>
 
     <button type="submit">
       {% if selected_type == "book" %}
@@ -77,6 +82,24 @@
       {% endif %}
     </button>
   </form>
+  <script>
+        const textarea = document.getElementById("comment");
+
+        textarea.addEventListener("keydown", function (e) {
+          const lines = this.value.split("\n").length;
+
+          if (e.key === "Enter" && lines >= 4) {
+            e.preventDefault();
+          }
+        });
+
+        textarea.addEventListener("input", function () {
+          const lines = this.value.split("\n");
+          if (lines.length > 4) {
+            this.value = lines.slice(0, 4).join("\n");
+          }
+        });
+      </script>
 {% endif %}
 
 {% endblock %}
