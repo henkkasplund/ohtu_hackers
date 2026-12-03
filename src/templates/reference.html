@@ -22,6 +22,9 @@
                     <th>Sivut</th>
                 {% elif reference.reference_type_name == "inproceedings" %}
                     <th>Konferenssijulkaisu</th>
+                {% elif reference.reference_type_name == "online" %}
+                    <th>URL</th>
+                    <th>Viitattu</th>
                 {% endif %}
                 <th>Tyyppi</th>
                 <th>Tagi</th>
@@ -42,6 +45,9 @@
                     <td>{{ reference.pages or "" }}</td>
                 {% elif reference.reference_type_name == "inproceedings" %}
                     <td>{{ reference.booktitle }}</td>
+                {% elif reference.reference_type_name == "online" %}
+                    <td><a href="{{ reference.url }}">{{ reference.url }}</a></td>
+                    <td>{{ reference.urldate }}</td>
                 {% endif %}
                 <td>{{ reference.reference_type_display_name }}</td>
                 <td>{{ reference.tag or "" }}</td>

@@ -51,6 +51,10 @@ def add_reference():
                 inproceedings = util.create_inproceedings_citation(request.form)
                 util.validate_reference(inproceedings)
                 citation_repository.save_inproceedings(inproceedings)
+            elif reference_type_name == "online":
+                online = util.create_online_citation(request.form)
+                util.validate_reference(online)
+                citation_repository.save_online(online)
             else:
                 raise util.UserInputError("Tuntematon viitetyyppi!")
         except util.UserInputError as error:
@@ -100,6 +104,12 @@ def edit_existing_reference(citation_id):
                 citation_repository.update_inproceedings(
                     citation_id, inproceedings
                 )
+            elif reference_type_name == "online":
+                online = util.create_online_citation(request.form)
+                util.validate_reference(
+                    online, exclude_citation_id=citation_id
+                )
+                citation_repository.update_online(citation_id, online)
             else:
                 raise util.UserInputError("Tuntematon viitetyyppi!")
         except util.UserInputError as error:
