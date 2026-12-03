@@ -57,7 +57,7 @@
                 <td>{{ ref.year }}</td>
                 <td title="{{ publication }}">
                     {% if ref.reference_type_name == "online" %}
-                        <a href="{{ ref.url }}">{{ publication|truncate(20) }}</a>
+                        <a href="{{ ref.url }}">{{ ref.url.split("/")[2]|truncate(20) }}</a>
                     {% else %}
                         {{ publication|truncate(20) }}
                     {% endif %}
