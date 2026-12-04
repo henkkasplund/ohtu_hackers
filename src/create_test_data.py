@@ -34,8 +34,6 @@ def create_test_data():
         if tag_name not in existing_tags:
             citation_repository.add_tag(tag_name)
 
-    added_count = 0
-
     for number in range(1, 51):
         citation_key = f"ESIM{number:02}"
 
@@ -70,9 +68,8 @@ def create_test_data():
 
         util.validate_reference(citation)
         save(citation)
-        added_count += 1
 
-    print(f"Lisättiin {added_count} testiviitettä.")
+    print("Testidata on valmis.")
 
 
 if __name__ == "__main__":
