@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   --bg-start: #0f172a;
-  --bg-end: #020617;
+  --bg-end: #0b1120;
   --surface: #1e293b;
   --border: #334155;
   --shadow: rgba(0, 0, 0, 0.4);
@@ -12,12 +12,10 @@
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --on-accent: #ffffff;
-  --secondary-text: #e2e8f0;
-  --secondary-bg: #334155;
-  --secondary-border: #475569;
-  --secondary-hover-bg: #475569;
-  --secondary-hover-border: #64748b;
   --switch-off: #475569;
+  --input-bg: #0f172a;
+  --input-border: #475569;
+  --nav-active-bg: #334155;
 }
 
 [data-theme="light"] {
@@ -31,12 +29,19 @@
   --text-muted: #475569;
   --hover-bg: #f1f5f9;
   --link: #2563eb;
-  --secondary-text: #1e293b;
-  --secondary-bg: #f1f5f9;
-  --secondary-border: #cbd5e1;
-  --secondary-hover-bg: #e2e8f0;
-  --secondary-hover-border: #94a3b8;
   --switch-off: #cbd5e1;
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
+  --nav-active-bg: #2563eb;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+  min-height: 100vh;
 }
 
 a {
@@ -64,50 +69,39 @@ button:hover {
   border-color: var(--accent-hover);
 }
 
-.btn-secondary {
-  color: var(--secondary-text);
-  background-color: var(--secondary-bg);
-  border-color: var(--secondary-border);
-}
-
-.btn-secondary:hover {
-  background-color: var(--secondary-hover-bg);
-  border-color: var(--secondary-hover-border);
-}
-
-body {
-  margin: 0;
-  padding: 2rem 1rem;
-  font-family: system-ui, -apple-system, sans-serif;
+input,
+select,
+textarea {
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 14px;
   color: var(--text);
-  background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
-  min-height: 100vh;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
 }
 
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.navbar,
+.toolbar,
 .container {
   max-width: 1000px;
-  margin: 0 auto;
-  padding: 1.75rem 2rem;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 4px 14px var(--shadow);
 }
 
-table {
-  width: 100%;
-  margin: 1rem 0;
-}
-
-.top-forms {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.top-forms form {
-  margin-bottom: 0;
+.container {
+  margin: 0 auto;
+  padding: 1.75rem 2rem;
 }
 
 .navbar {
@@ -115,13 +109,8 @@ table {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  max-width: 1000px;
   padding: 6px 2rem;
-  border: 1px solid var(--border);
   margin: 0 auto 1rem;
-  background-color: var(--surface);
-  border-radius: 10px;
-  box-shadow: 0 4px 14px var(--shadow);
 }
 
 .navbar a {
@@ -140,18 +129,116 @@ table {
 
 .navbar a.active {
   color: var(--on-accent);
-  background-color: var(--accent);
+  background-color: var(--nav-active-bg);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0 auto 1rem;
+  padding: 1.25rem 2rem;
+}
+
+.toolbar h1 {
+  flex-basis: 100%;
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background-color: var(--hover-bg);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+td a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+td a:hover {
+  text-decoration: underline;
 }
 
 .table-wrapper {
   overflow-x: auto;
 }
 
+.table-wrapper table {
+  margin: 0;
+}
+
 .comment-cell {
   max-width: 250px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  text-align: left;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.reference-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+  margin-bottom: 14px;
+}
+
+.reference-form label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.bibtex {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.bibtex:last-child {
+  margin-bottom: 0;
 }
 
 .theme-form {

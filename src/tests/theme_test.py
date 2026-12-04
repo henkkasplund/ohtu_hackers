@@ -19,6 +19,6 @@ class TestSafeRedirectPath(unittest.TestCase):
         self.assertEqual(safe_next_path("/?author=knuth"), "/?author=knuth")
 
     def test_unsafe_or_missing_path_goes_to_front_page(self):
-        for path in (None, "", "https://ohtu_hackers.com", "//ohtu_hackers.com", "/\\ohtu_hackers.com"):
+        for path in (None, "", "https://ohtu_hack.com", "//ohtu_hack.com", "/\\ohtu_hack.com"):
             with self.subTest(path=path):
                 self.assertEqual(safe_next_path(path), "/")
