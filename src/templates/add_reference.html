@@ -21,6 +21,12 @@
             <button type="submit" class="btn">Valitse</button>
         </form>
 
+        <form action="/import_doi" method="POST" class="toolbar-group">
+            <label for="doi">Hae DOI:lla:</label>
+            <input type="text" id="doi" name="doi" placeholder="10.1145/3630050.3630182" value="{{ request.args.get('doi', '') }}" required>
+            <button type="submit" class="btn">Hae DOI</button>
+        </form>
+
         <form action="/add_tag" method="POST" class="toolbar-group">
             <label for="new_tag_name">Lisää tagi:</label>
             <input type="text" id="new_tag_name" name="tag_name" required>
@@ -36,74 +42,74 @@
 
         <div>
           <label for="citation_key">Viiteavain (esim. Martin09):</label>
-          <input type="text" id="citation_key" name="citation_key" required>
+          <input type="text" id="citation_key" name="citation_key" value="{{ request.args.get('citation_key', '') }}" required>
         </div>
 
         <div>
           <label for="tag_name">Tagi:</label>
           <select id="tag_name" name="tag_name" required>
-            <option value="" disabled selected>Valitse tagi</option>
+            <option value="" disabled {% if not request.args.get('tag_name') %}selected{% endif %}>Valitse tagi</option>
             {% for tag in tags %}
-              <option value="{{ tag.name }}">{{ tag.name }}</option>
+              <option value="{{ tag.name }}" {% if request.args.get('tag_name') == tag.name %}selected{% endif %}>{{ tag.name }}</option>
             {% endfor %}
           </select>
         </div>
 
         <div>
           <label for="author">Tekijä (Author):</label>
-          <input type="text" id="author" name="author" required>
+          <input type="text" id="author" name="author" value="{{ request.args.get('author', '') }}" required>
         </div>
 
         <div>
           <label for="title">Otsikko (Title):</label>
-          <input type="text" id="title" name="title" required>
+          <input type="text" id="title" name="title" value="{{ request.args.get('title', '') }}" required>
         </div>
 
         <div>
           <label for="year">Vuosi (Year):</label>
-          <input type="text" id="year" name="year" pattern="[0-9]{1,4}" title="Syötä vuosiluku numeroina (esim. 2000)" required>
+          <input type="text" id="year" name="year" pattern="[0-9]{1,4}" title="Syötä vuosiluku numeroina (esim. 2000)" value="{{ request.args.get('year', '') }}" required>
         </div>
 
         {% if selected_type == "book" %}
           <div>
             <label for="publisher">Kustantaja (Publisher):</label>
-            <input type="text" id="publisher" name="publisher" required>
+            <input type="text" id="publisher" name="publisher" value="{{ request.args.get('publisher', '') }}" required>
           </div>
         {% elif selected_type == "article" %}
           <div>
             <label for="journal">Lehti (Journal):</label>
-            <input type="text" id="journal" name="journal" required>
+            <input type="text" id="journal" name="journal" value="{{ request.args.get('journal', '') }}" required>
           </div>
 
           <div>
             <label for="volume">Vuosikerta (Volume):</label>
-            <input type="text" id="volume" name="volume" pattern="[0-9]+" title="Syötä vuosikerta numerona (esim. 6)">
+            <input type="text" id="volume" name="volume" pattern="[0-9]+" title="Syötä vuosikerta numerona (esim. 6)" value="{{ request.args.get('volume', '') }}">
           </div>
 
           <div>
             <label for="pages">Sivut (Pages):</label>
-            <input type="text" id="pages" name="pages" pattern="[0-9]+(-{1,2}[0-9]+)?" title="Syötä sivunumero tai sivuväli (esim. 38--46)">
+            <input type="text" id="pages" name="pages" pattern="[0-9]+(-{1,2}[0-9]+)?" title="Syötä sivunumero tai sivuväli (esim. 38--46)" value="{{ request.args.get('pages', '') }}">
           </div>
         {% elif selected_type == "inproceedings" %}
           <div>
             <label for="booktitle">Julkaisun nimi (Booktitle):</label>
-            <input type="text" id="booktitle" name="booktitle" required>
+            <input type="text" id="booktitle" name="booktitle" value="{{ request.args.get('booktitle', '') }}" required>
           </div>
         {% elif selected_type == "online" %}
           <div>
             <label for="url">URL:</label>
-            <input type="url" id="url" name="url" required>
+            <input type="url" id="url" name="url" value="{{ request.args.get('url', '') }}" required>
           </div>
 
           <div>
             <label for="urldate">Viitattu (Urldate):</label>
-            <input type="date" id="urldate" name="urldate" required>
+            <input type="date" id="urldate" name="urldate" value="{{ request.args.get('urldate', '') }}" required>
           </div>
         {% endif %}
 
         <div>
           <label for="comment">Kommentti (Comment):</label>
-          <textarea id="comment" name="comment" rows="4" cols="50" maxlength="200" style="resize: none; overflow: hidden;"></textarea>
+          <textarea id="comment" name="comment" rows="4" cols="50" maxlength="200" style="resize: none; overflow: hidden;">{{ request.args.get('comment', '') }}</textarea>
         </div>
 
         <button type="submit" class="btn">

@@ -6,7 +6,9 @@ from bibtex import create_bibtex, create_bibtex_file
 from config import app, test_env
 from db_helper import reset_db
 from repositories import citation_repository
+from doi_import import doi_bp
 
+app.register_blueprint(doi_bp)
 
 @app.route("/")
 def index():
