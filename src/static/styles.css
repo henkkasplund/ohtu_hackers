@@ -156,6 +156,17 @@ textarea:focus {
   margin: 0;
 }
 
+.toolbar form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.toolbar-end {
+    margin-left: auto;
+}
+
 table {
   width: 100%;
   margin: 1rem 0;

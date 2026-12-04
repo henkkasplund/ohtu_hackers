@@ -31,18 +31,20 @@
 
             <button type="submit">Hae</button>
 
-            <label for="sort">Järjestä:</label>
-            <select id="sort" name="sort" onchange="this.form.order.value = ''; this.form.submit()">
-                <option value="added" {% if sort == "added" %}selected{% endif %}>Lisäysaika</option>
-                <option value="author" {% if sort == "author" %}selected{% endif %}>Kirjoittaja</option>
-                <option value="title" {% if sort == "title" %}selected{% endif %}>Otsikko</option>
-                <option value="year" {% if sort == "year" %}selected{% endif %}>Vuosi</option>
-            </select>
-            <input type="hidden" name="order" value="{{ order }}">
-            <button type="submit" name="flip" value="1" class="sort-direction"
-                    aria-label="{{ 'Laskeva' if order == 'desc' else 'Nouseva' }} järjestys, vaihda suuntaa">
-                {{ "▼" if order == "desc" else "▲" }}
-            </button>
+            <div class="toolbar-group toolbar-end">
+                <label for="sort">Järjestä:</label>
+                <select id="sort" name="sort" onchange="this.form.order.value = ''; this.form.submit()">
+                    <option value="added" {% if sort == "added" %}selected{% endif %}>Lisäysaika</option>
+                    <option value="author" {% if sort == "author" %}selected{% endif %}>Kirjoittaja</option>
+                    <option value="title" {% if sort == "title" %}selected{% endif %}>Otsikko</option>
+                    <option value="year" {% if sort == "year" %}selected{% endif %}>Vuosi</option>
+                </select>
+                <input type="hidden" name="order" value="{{ order }}">
+                <button type="submit" name="flip" value="1" class="sort-direction"
+                        aria-label="{{ 'Laskeva' if order == 'desc' else 'Nouseva' }} järjestys, vaihda suuntaa">
+                    {{ "▼" if order == "desc" else "▲" }}
+                </button>
+            </div>
 
             {% if search_author or search_year %}
                 <a href="/">Tyhjennä haku</a>
