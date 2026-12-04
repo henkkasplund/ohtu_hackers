@@ -4,38 +4,42 @@
     Viiteluettelo
 {% endblock %}
 
+{% block toolbar %}
+    <div class="toolbar">
+        <h1>Tallennetut viitteet</h1>
+
+        <form action="/" method="GET" class="toolbar-group">
+            <label for="author">Kirjoittaja:</label>
+            <input
+                type="text"
+                id="author"
+                name="author"
+                value="{{ search_author or '' }}"
+            />
+
+            <label for="year">Vuosi:</label>
+            <input
+                type="number"
+                id="year"
+                name="year"
+                min="0"
+                step="1"
+                value="{{ search_year or '' }}"
+            />
+
+            <button type="submit">Hae</button>
+
+            {% if search_author or search_year %}
+                <a href="/">Tyhjennä haku</a>
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}
+
 {% block body %}
-    <h1>Tallennetut viitteet</h1>
-
-    <form action="/" method="GET" style="margin-bottom: 20px;">
-        <label for="author">Kirjoittaja:</label>
-        <input
-            type="text"
-            id="author"
-            name="author"
-            value="{{ search_author or '' }}"
-        />
-
-        <label for="year" style="margin-left: 10px;">Vuosi:</label>
-        <input
-            type="number"
-            id="year"
-            name="year"
-            min="0"
-            step="1"
-            value="{{ search_year or '' }}"
-        />
-
-        <button type="submit" style="margin-left: 10px;">Hae</button>
-
-        {% if search_author or search_year %}
-            <a href="/" style="margin-left: 10px;">Tyhjennä haku</a>
-        {% endif %}
-    </form>
-
     {% if references %}
     <div class="table-wrapper">
-        <table border="1" cellpadding="8" style="border-collapse: collapse;">
+        <table>
             <thead>
             <tr>
                 <th>Avain</th>
@@ -71,9 +75,9 @@
     </div>
 
     {% elif search_author or search_year %}
-    <p>Hakuehdoilla ei löytynyt viitteitä.</p>
+    <p class="empty">Hakuehdoilla ei löytynyt viitteitä.</p>
     {% else %}
-    <p>Ei tallennettuja viitteitä.</p>
+    <p class="empty">Ei tallennettuja viitteitä.</p>
     {% endif %}
 
     <script>

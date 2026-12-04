@@ -4,32 +4,34 @@
     Lisää viite
 {% endblock %}
 
+{% block toolbar %}
+    <div class="toolbar">
+        <h1>Lisää viite</h1>
+
+        <form action="/add_reference" method="GET" class="toolbar-group">
+            <label for="reference_type_name">Viitetyyppi:</label>
+            <select id="reference_type_name" name="reference_type_name" required>
+                <option value="" disabled {% if not selected_type %}selected{% endif %}>Valitse viitetyyppi...</option>
+                {% for type in reference_types %}
+                    <option value="{{ type.name }}" {% if selected_type == type.name %}selected{% endif %}>
+                        {{ type.display_name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn">Valitse</button>
+        </form>
+
+        <form action="/add_tag" method="POST" class="toolbar-group">
+            <label for="new_tag_name">Lisää tagi:</label>
+            <input type="text" id="new_tag_name" name="tag_name" required>
+            <button type="submit" class="btn">Lisää tagi</button>
+        </form>
+    </div>
+{% endblock %}
+
 {% block body %}
-    <h1>Lisää viite</h1>
-    <div class="top-forms">
-    <form action="/add_reference" method="GET">
-      <label for="reference_type_name">Viitetyyppi:</label>
-      <select id="reference_type_name" name="reference_type_name" required>
-        <option value="" disabled {% if not selected_type %}selected{% endif %}>Valitse viitetyyppi...</option>
-        {% for type in reference_types %}
-          <option value="{{ type.name }}" {% if selected_type == type.name %}selected{% endif %}>
-            {{ type.display_name }}
-          </option>
-        {% endfor %}
-      </select>
-      <button type="submit" class="btn">Valitse</button>
-    </form>
-
-    <form action="/add_tag" method="POST">
-      <label for="new_tag_name">Lisää tagi:</label>
-      <input type="text" id="new_tag_name" name="tag_name" required>
-      <button type="submit" class="btn">Lisää tagi</button>
-    </form>
-  </div>
-    <hr>
-
     {% if selected_type in ("book", "article", "inproceedings", "online") %}
-      <form action="/add_reference" method="POST">
+      <form action="/add_reference" method="POST" class="reference-form">
         <input type="hidden" name="reference_type_name" value="{{ selected_type }}">
 
         <div>
@@ -37,15 +39,15 @@
           <input type="text" id="citation_key" name="citation_key" required>
         </div>
 
-        <label for="tag_name">Tagi:</label>
-        <select id="tag_name" name="tag_name" required>
-          <option value="" disabled selected>Valitse tagi</option>
-          {% for tag in tags %}
-            <option value="{{ tag.name }}">
-              {{ tag.name }}
-            </option>
-          {% endfor %}
-        </select>
+        <div>
+          <label for="tag_name">Tagi:</label>
+          <select id="tag_name" name="tag_name" required>
+            <option value="" disabled selected>Valitse tagi</option>
+            {% for tag in tags %}
+              <option value="{{ tag.name }}">{{ tag.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
 
         <div>
           <label for="author">Tekijä (Author):</label>
@@ -100,7 +102,7 @@
         {% endif %}
 
         <div>
-          <label for="comment">Kommentti (Comment):</label><br>
+          <label for="comment">Kommentti (Comment):</label>
           <textarea id="comment" name="comment" rows="4" cols="50" maxlength="200" style="resize: none; overflow: hidden;"></textarea>
         </div>
 
@@ -134,6 +136,8 @@
           }
         });
       </script>
+    {% else %}
+      <p class="empty">Valitse viitetyyppi ylhäältä.</p>
     {% endif %}
 
 {% endblock %}
