@@ -358,6 +358,11 @@ def add_tag(tag_name):
     db.session.commit()
 
 
+def tag_exists(tag_name):
+    sql = text("SELECT EXISTS(SELECT 1 FROM tags WHERE name = :name)")
+    return db.session.execute(sql, {"name": tag_name}).scalar()
+
+
 def get_all_tags():
     sql = text("SELECT id, name FROM tags")
     return db.session.execute(sql).fetchall()
@@ -458,6 +463,7 @@ def get_citations_by_tag(tag_name):
     ]
 
 
+<<<<<<< HEAD
 def count_citations(author=None, year=None, tag=None):
     conditions = []
     params = {}
@@ -486,3 +492,9 @@ def count_citations(author=None, year=None, tag=None):
     """)
 
     return int(db.session.execute(sql, params).scalar_one())
+=======
+def delete_tag(tag_id):
+    sql = text("DELETE FROM tags WHERE id = :id")
+    db.session.execute(sql, {"id": tag_id})
+    db.session.commit()
+>>>>>>> e3ed749 (Add queries for tags)
