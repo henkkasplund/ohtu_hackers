@@ -26,6 +26,6 @@ Reset Application
 
 Add Tag
     [Arguments]    ${tag_name}
-    Go To    ${HOME_URL}/add_reference
+    Go To    ${HOME_URL}/tags
     Fill Text    input#new_tag_name    ${tag_name}
     Click  form[action="/add_tag"] button[type="submit"]
