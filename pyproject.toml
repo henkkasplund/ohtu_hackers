@@ -47,6 +47,7 @@ omit = [
     "src/config.py",
     "src/index.py",
     "src/db_helper.py",
+    "src/create_test_data.py",
     "src/repositories/*",
     "src/entities/*",
     "src/tests/*",
