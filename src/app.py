@@ -21,7 +21,7 @@ def index():
 
     year = None
     if year_str.isdigit():
-        year = int(year_str)
+        year = year_str
 
     reference_count = citation_repository.count_citations(
         author=author or None,

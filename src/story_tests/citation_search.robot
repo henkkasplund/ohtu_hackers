@@ -36,6 +36,22 @@ Search Citations By Exact Year
     ${body}=    Get Text    body
     Should Not Contain    ${body}    LaTeX Guide
 
+Search Citations By Century Prefix
+    Add Tag    cs
+    Add Tag    alg
+    Create Sample Book Citation    knuth2008    Donald E. Knuth    Modern Computing    2008    Addison-Wesley    cs
+    Create Sample Book Citation    lamport2018    Leslie Lamport    Modern Typesetting    2018    Addison-Wesley    alg
+    Create Sample Book Citation    knuth1997    Donald E. Knuth    Classic Computing    1997    Addison-Wesley    cs
+
+    Go To    ${HOME_URL}/
+    Fill Text    input[name="year"]    20
+    Click    button >> text=Hae
+
+    Get Text    body    *=    Modern Computing
+    Get Text    body    *=    Modern Typesetting
+    ${body}=    Get Text    body
+    Should Not Contain    ${body}    Classic Computing
+
 Search Citations By Combined Author And Year
     Add Tag    cs
     Add Tag    latex
