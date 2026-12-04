@@ -467,8 +467,8 @@ def count_citations(author=None, year=None, tag=None):
         params["author"] = f"%{author.strip().lower()}%"
 
     if year is not None:
-        conditions.append("c.year = :year")
-        params["year"] = year
+        conditions.append("CAST(c.year AS TEXT) LIKE :year")
+        params["year"] = f"{year}%"
 
     if tag:
         conditions.append("c.tag = :tag")

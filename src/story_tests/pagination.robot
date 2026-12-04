@@ -57,14 +57,14 @@ Tag Filter Is Preserved When Browsing Bibtex
 Author And Year Filters Are Preserved When Browsing References
     Go To    ${HOME_URL}/
     Fill Text    id=author    Robert Martin
-    Fill Text    id=year    2008
+    Fill Text    id=year    200
     Click    button >> text=Hae
     Get Element Count    tbody tr    ==    20
     Get Text    nav[aria-label="Sivutus"]    *=    Sivu 1 / 2
 
     Click    nav[aria-label="Sivutus"] >> text=Seuraava
     Get Property    id=author    value    ==    Robert Martin
-    Get Property    id=year    value    ==    2008
+    Get Property    id=year    value    ==    200
     Get Element Count    tbody tr    ==    1
     Get Text    tbody tr    *=    Martin2008v1
     Get Text    nav[aria-label="Sivutus"]    *=    Sivu 2 / 2
