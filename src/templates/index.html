@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "pagination.html" import pagination %}
 
 {% block title %}
     Viiteluettelo
@@ -80,6 +81,13 @@
     {% else %}
     <p class="empty">Ei tallennettuja viitteitä.</p>
     {% endif %}
+
+    {{ pagination(
+        "index",
+        page,
+        page_count,
+        {"author": search_author or none, "year": search_year or none}
+    ) }}
 
     <script>
         const yearInput = document.getElementById("year");

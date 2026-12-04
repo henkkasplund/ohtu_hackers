@@ -1,37 +1,60 @@
-from flask import Response, jsonify, redirect, render_template, request
+import math
+
+from flask import Response, jsonify, redirect, render_template, request, url_for
 from sqlalchemy.exc import IntegrityError
 
 import util
 from bibtex import create_bibtex, create_bibtex_file
 from config import app, test_env
 from db_helper import reset_db
-from repositories import citation_repository
 from doi_import import doi_bp
+from repositories import citation_repository
 
 app.register_blueprint(doi_bp)
+
 
 @app.route("/")
 def index():
     author = request.args.get("author", "").strip()
     year_str = request.args.get("year", "").strip()
+    page = request.args.get("page", 1, type=int)
+    page_size = 20
 
     year = None
     if year_str.isdigit():
         year = year_str
 
-    if author or year is not None:
-        references = citation_repository.search_citations(
-            author=author or None,
-            year=year,
+    reference_count = citation_repository.count_citations(
+        author=author or None,
+        year=year,
+    )
+    page_count = max(1, math.ceil(reference_count / page_size))
+
+    if page < 1 or page > page_count:
+        valid_page = max(1, min(page, page_count))
+        return redirect(
+            url_for(
+                "index",
+                page=valid_page,
+                author=author or None,
+                year=year,
+            )
         )
-    else:
-        references = citation_repository.get_all_citations()
+
+    references = citation_repository.search_citations(
+        author=author or None,
+        year=year,
+        page=page,
+        page_size=page_size,
+    )
 
     return render_template(
         "index.html",
         references=references,
         search_author=author,
         search_year=year if year is not None else "",
+        page=page,
+        page_count=page_count,
     )
 
 
@@ -108,9 +131,7 @@ def edit_existing_reference(citation_id):
                 )
             elif reference_type_name == "online":
                 online = util.create_online_citation(request.form)
-                util.validate_reference(
-                    online, exclude_citation_id=citation_id
-                )
+                util.validate_reference(online, exclude_citation_id=citation_id)
                 citation_repository.update_online(citation_id, online)
             else:
                 raise util.UserInputError("Tuntematon viitetyyppi!")
@@ -157,18 +178,40 @@ def delete_reference(citation_id):
 
 @app.route("/download")
 def download_references():
-    references = citation_repository.get_all_citations()
     selected_tag = request.args.get("tag")
+    page = request.args.get("page", 1, type=int)
+    page_size = 20
     tags = citation_repository.get_all_tags()
 
-    if selected_tag:
-        references = citation_repository.get_citations_by_tag(selected_tag)
-    else:
-        references = citation_repository.get_all_citations()
+    reference_count = citation_repository.count_citations(
+        tag=selected_tag,
+    )
+    page_count = max(1, math.ceil(reference_count / page_size))
 
+    if page < 1 or page > page_count:
+        valid_page = max(1, min(page, page_count))
+        return redirect(
+            url_for(
+                "download_references",
+                page=valid_page,
+                tag=selected_tag or None,
+            )
+        )
+
+    references = citation_repository.search_citations(
+        tag=selected_tag,
+        page=page,
+        page_size=page_size,
+    )
     bibtex = [create_bibtex(ref) for ref in references]
+
     return render_template(
-        "download.html", bibtex=bibtex, tags=tags, selected_tag=selected_tag
+        "download.html",
+        bibtex=bibtex,
+        tags=tags,
+        selected_tag=selected_tag,
+        page=page,
+        page_count=page_count,
     )
 
 
