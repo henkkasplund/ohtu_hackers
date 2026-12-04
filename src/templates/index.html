@@ -17,12 +17,13 @@
                 value="{{ search_author or '' }}"
             />
 
-            <label for="year">Vuosi tai alku:</label>
+            <label for="year">Vuosi:</label>
             <input
-                type="text"
+                type="number"
                 id="year"
                 name="year"
-                inputmode="numeric"
+                min="0"
+                step="1"
                 title="Syötä tarkka vuosi tai sen alku (esim. 20)"
                 value="{{ search_year or '' }}"
             />
