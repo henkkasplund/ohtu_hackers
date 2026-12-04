@@ -81,6 +81,15 @@ textarea {
   border-radius: 6px;
 }
 
+.btn-danger {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+.btn-danger:hover {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
