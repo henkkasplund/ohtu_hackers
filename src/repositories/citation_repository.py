@@ -463,7 +463,6 @@ def get_citations_by_tag(tag_name):
     ]
 
 
-<<<<<<< HEAD
 def count_citations(author=None, year=None, tag=None):
     conditions = []
     params = {}
@@ -492,9 +491,9 @@ def count_citations(author=None, year=None, tag=None):
     """)
 
     return int(db.session.execute(sql, params).scalar_one())
-=======
+
+
 def delete_tag(tag_id):
     sql = text("DELETE FROM tags WHERE id = :id")
     db.session.execute(sql, {"id": tag_id})
     db.session.commit()
->>>>>>> e3ed749 (Add queries for tags)
