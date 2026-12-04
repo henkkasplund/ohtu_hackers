@@ -215,18 +215,33 @@ def download_references():
     )
 
 
+@app.route("/tags")
+def show_tags():
+    tags = citation_repository.get_all_tags()
+    return render_template("tags.html", tags=tags)
+
+
 @app.route("/add_tag", methods=["POST"])
 def add_tag():
-    tag_name = request.form.get("tag_name")
-    if not tag_name or not tag_name.strip():
-        return "Tagin nimi ei voi olla tyhjä.", 400
-
     try:
+        tag_name = util.validate_tag(request.form.get("tag_name"))
         citation_repository.add_tag(tag_name)
+    except util.UserInputError as error:
+        return str(error), 400
     except IntegrityError:
         return "Tagi on jo olemassa.", 400
 
     return redirect("/add_reference")
+
+
+@app.route("/delete_tag", methods=["POST"])
+def delete_tag():
+    tag_id = request.form.get("tag_id")
+    if not tag_id:
+        return "Tagi ei ole valittu.", 400
+
+    citation_repository.delete_tag(tag_id)
+    return redirect("/tags")
 
 
 @app.route("/download/references.bib")
