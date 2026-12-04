@@ -106,6 +106,21 @@ Non-Numeric Year Query Parameter Still Filters By Author
     ${body}=    Get Text    body
     Should Not Contain    ${body}    TAOCP Vol 1
 
+Reference List Is Newest First By Default
+    Add Tag    cs
+    Create Sample Book Citation    first2000    Author One    First Book    2000    Publisher    cs
+    Create Sample Book Citation    second2001    Author Two    Second Book    2001    Publisher    cs
+    Go To    ${HOME_URL}/
+    Get Text    tbody tr:first-child    *=    second2001
+
+Reference List Can Be Sorted Oldest First
+    Add Tag    cs
+    Create Sample Book Citation    first2000    Author One    First Book    2000    Publisher    cs
+    Create Sample Book Citation    second2001    Author Two    Second Book    2001    Publisher    cs
+    Go To    ${HOME_URL}/
+    Select Options By    id=sort    value    oldest
+    Get Text    tbody tr:first-child    *=    first2000
+
 *** Keywords ***
 Create Sample Book Citation
     [Arguments]    ${key}    ${author}    ${title}    ${year}    ${publisher}    ${tag}

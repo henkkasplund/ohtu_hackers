@@ -229,3 +229,15 @@ class TestSearchCitations(unittest.TestCase):
         results = get_citations_by_tag("Unknown")
 
         self.assertEqual(results, [])
+
+    def test_default_order_is_newest_first(self):
+        ids = [ref.citation_id for ref in search_citations()]
+        self.assertEqual(ids, sorted(ids, reverse=True))
+
+    def test_oldest_first_order(self):
+        ids = [ref.citation_id for ref in search_citations(sort="oldest")]
+        self.assertEqual(ids, sorted(ids))
+
+    def test_unknown_sort_falls_back_to_newest_first(self):
+        ids = [ref.citation_id for ref in search_citations(sort="DROP TABLE")]
+        self.assertEqual(ids, sorted(ids, reverse=True))

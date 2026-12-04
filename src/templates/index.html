@@ -28,6 +28,12 @@
                 title="Syötä tarkka vuosi tai sen alku (esim. 20)"
                 value="{{ search_year or '' }}"
             />
+            
+            <label for="sort">Järjestys:</label>
+            <select id="sort" name="sort" onchange="this.form.submit()">
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Uusimmat ensin</option>
+                <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Vanhimmat ensin</option>
+            </select>
 
             <button type="submit">Hae</button>
 
@@ -86,7 +92,11 @@
         "index",
         page,
         page_count,
-        {"author": search_author or none, "year": search_year or none}
+        {
+            "author": search_author or none,
+            "year": search_year or none,
+            "sort": sort if sort != "newest" else none
+        }
     ) }}
 
     <script>

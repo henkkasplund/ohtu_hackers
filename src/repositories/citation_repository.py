@@ -3,6 +3,11 @@ from sqlalchemy import text
 from config import db
 from entities.citation import Citation
 
+SORT_OPTIONS = {
+    "newest": "c.id DESC",
+    "oldest": "c.id ASC",
+}
+
 
 def set_done(todo_id):
     sql = text("UPDATE todos SET done = TRUE WHERE id = :id")
@@ -386,8 +391,9 @@ def _build_filters(filters):
     return where_clause, params
 
 
-def search_citations(filters=None, page=1, page_size=None):
+def search_citations(filters=None, sort="newest", page=1, page_size=None):
     where_clause, params = _build_filters(filters or {})
+    order_by = SORT_OPTIONS.get(sort, SORT_OPTIONS["newest"])
 
     pagination_clause = ""
     if page_size is not None:
@@ -402,7 +408,7 @@ def search_citations(filters=None, page=1, page_size=None):
         FROM citations c
         JOIN reference_types rt ON c.reference_type_name = rt.name
         {where_clause}
-        ORDER BY c.id DESC
+        ORDER BY {order_by}
         {pagination_clause}
     """)
 
