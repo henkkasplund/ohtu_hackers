@@ -104,6 +104,13 @@ class TestSearchCitations(unittest.TestCase):
         self.assertEqual(results[0].reference_type_display_name, "Kirja")
         self.assertEqual(results[0].comment, "Testikommentti")
 
+    def test_search_by_year_prefix(self):
+        results = search_citations(year="20")
+        self.assertEqual(
+            [ref.citation_key for ref in results],
+            ["Kalle18", "Jesse08"],
+        )
+
     def test_search_by_author_and_year(self):
         results = search_citations(author="Hessu", year=2018)
         self.assertEqual(len(results), 1)

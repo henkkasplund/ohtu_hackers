@@ -372,8 +372,8 @@ def search_citations(author=None, year=None):
         params["author"] = f"%{author.strip().lower()}%"
 
     if year is not None:
-        conditions.append("c.year = :year")
-        params["year"] = year
+        conditions.append("CAST(c.year AS TEXT) LIKE :year")
+        params["year"] = f"{year}%"
 
     where_clause = ""
     if conditions:
