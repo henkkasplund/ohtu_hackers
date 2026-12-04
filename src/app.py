@@ -17,7 +17,7 @@ def index():
 
     year = None
     if year_str.isdigit():
-        year = int(year_str)
+        year = year_str
 
     if author or year is not None:
         references = citation_repository.search_citations(
