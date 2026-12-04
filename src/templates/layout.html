@@ -1,5 +1,6 @@
+{% set theme = "light" if request.cookies.get("theme") == "light" else "dark" %}
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="fi" data-theme="{{ theme }}">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -31,8 +32,51 @@
         {% endif %}>
         BibTeX
       </a>
+      <form action="/toggle_theme" method="post" class="theme-form">
+        <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+        <button type="submit" class="theme-toggle" role="switch"
+                aria-checked="{{ 'true' if theme == 'dark' else 'false' }}">
+          <span>Tumma tila</span>
+          <span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+        </button>
+      </form>
     </nav>
+    {% block toolbar %}{% endblock %}
     <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-messages" id="flash-messages" role="alert">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">
+                <span>{{ message }}</span>
+                <button
+                  type="button"
+                  class="flash-close"
+                  aria-label="Sulje"
+                  onclick="this.parentElement.remove()"
+                >
+                  ×
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+          <script>
+            setTimeout(() => {
+              const el = document.getElementById("flash-messages");
+              if (el) {
+                el.style.transition = "opacity 0.3s ease";
+                el.style.opacity = "0";
+                setTimeout(() => {
+                  if (el && el.parentElement) {
+                    el.remove();
+                  }
+                }, 300);
+              }
+            }, 6000);
+          </script>
+        {% endif %}
+      {% endwith %}
+
       {% block body %}{% endblock %}
     </div>
   </body>

@@ -5,29 +5,36 @@
     Lataa viitteet
 {% endblock %}
 
+{% block toolbar %}
+    <div class="toolbar">
+        <h1>Lataa viitteet</h1>
+
+        <form action="/download" method="get" class="toolbar-group">
+            <label for="tag">Valitse tägi:</label>
+            <select name="tag" id="tag">
+                <option value="">Kaikki viitteet</option>
+                {% for tag in tags %}
+                    <option value="{{ tag.name }}" {% if tag.name == selected_tag %}selected{% endif %}>
+                        {{ tag.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Suodata</button>
+        </form>
+
+        {% if bibtex %}
+            <a href="/download/references.bib{% if selected_tag %}?tag={{ selected_tag }}{% endif %}" class="btn">Lataa BibTeX-tiedosto</a>
+        {% endif %}
+    </div>
+{% endblock %}
+
 {% block body %}
-    <h1>Lataa viitteet</h1>
-
-    <form action="/download" method="get">
-        <label for="tag">Valitse tägi:</label>
-        <select name="tag" id="tag">
-            <option value="">Kaikki viitteet</option>
-            {% for tag in tags %}
-                <option value="{{ tag.name }}" {% if tag.name == selected_tag %}selected{% endif %}>
-                    {{ tag.name }}
-                </option>
-            {% endfor %}
-        </select>
-        <button type="submit">Suodata</button>
-    </form>
-
     {% if bibtex %}
-        <p><a href="/download/references.bib{% if selected_tag %}?tag={{ selected_tag }}{% endif %}" class="btn">Lataa BibTeX-tiedosto</a></p>
         {% for b in bibtex %}
             <pre>{{ b }}</pre>
         {% endfor %}
     {% else %}
-        <p>Ei tallennettuja viitteitä.</p>
+        <p class="empty">Ei tallennettuja viitteitä.</p>
     {% endif %}
     {{ pagination(
         "download_references",

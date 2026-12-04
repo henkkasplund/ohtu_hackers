@@ -233,3 +233,13 @@ def validate_reference(citation, exclude_citation_id=None):
         )
     validate_comment(citation.comment)
 # pylint: enable=duplicate-code
+
+
+def next_theme(current):
+    return "dark" if current == "light" else "light"
+
+
+def safe_next_path(path):
+    if path and path.startswith("/") and not path.startswith("//") and "\\" not in path:
+        return path
+    return "/"
