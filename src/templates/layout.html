@@ -35,9 +35,11 @@
       <form action="/toggle_theme" method="post" class="theme-form">
         <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
         <button type="submit" class="theme-toggle" role="switch"
-                aria-checked="{{ 'true' if theme == 'dark' else 'false' }}">
-          <span>Tumma tila</span>
+                aria-checked="{{ 'true' if theme == 'dark' else 'false' }}"
+                aria-label="Tumma tila">
+          <span class="theme-icon" aria-hidden="true">☀&#xFE0E;</span>
           <span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+          <span class="theme-icon" aria-hidden="true">☾</span>
         </button>
       </form>
     </nav>
