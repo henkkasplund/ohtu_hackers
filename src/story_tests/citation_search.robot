@@ -118,8 +118,26 @@ Reference List Can Be Sorted Oldest First
     Create Sample Book Citation    first2000    Author One    First Book    2000    Publisher    cs
     Create Sample Book Citation    second2001    Author Two    Second Book    2001    Publisher    cs
     Go To    ${HOME_URL}/
-    Select Options By    id=sort    value    oldest
+    Click    button[name="flip"]
     Get Text    tbody tr:first-child    *=    first2000
+
+Reference List Can Be Sorted By Author
+    Add Tag    cs
+    Create Sample Book Citation    bertta2000    Bertta Beta    First Book    2000    Publisher    cs
+    Create Sample Book Citation    aaro2001    Aaro Alfa    Second Book    2001    Publisher    cs
+    Go To    ${HOME_URL}/
+    Select Options By    id=sort    value    author
+    Get Text    tbody tr:first-child    *=    aaro2001
+    Click    button[name="flip"]
+    Get Text    tbody tr:first-child    *=    bertta2000
+
+Reference List Can Be Sorted By Title
+    Add Tag    cs
+    Create Sample Book Citation    zeta2000    Author One    Zeta Book    2000    Publisher    cs
+    Create Sample Book Citation    alpha2001    Author Two    Alpha Book    2001    Publisher    cs
+    Go To    ${HOME_URL}/
+    Select Options By    id=sort    value    title
+    Get Text    tbody tr:first-child    *=    alpha2001
 
 *** Keywords ***
 Create Sample Book Citation

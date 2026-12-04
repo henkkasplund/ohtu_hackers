@@ -28,14 +28,21 @@
                 title="Syötä tarkka vuosi tai sen alku (esim. 20)"
                 value="{{ search_year or '' }}"
             />
-            
-            <label for="sort">Järjestys:</label>
-            <select id="sort" name="sort" onchange="this.form.submit()">
-                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Uusimmat ensin</option>
-                <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Vanhimmat ensin</option>
-            </select>
 
             <button type="submit">Hae</button>
+
+            <label for="sort">Järjestä:</label>
+            <select id="sort" name="sort" onchange="this.form.order.value = ''; this.form.submit()">
+                <option value="added" {% if sort == "added" %}selected{% endif %}>Lisäysaika</option>
+                <option value="author" {% if sort == "author" %}selected{% endif %}>Kirjoittaja</option>
+                <option value="title" {% if sort == "title" %}selected{% endif %}>Otsikko</option>
+                <option value="year" {% if sort == "year" %}selected{% endif %}>Vuosi</option>
+            </select>
+            <input type="hidden" name="order" value="{{ order }}">
+            <button type="submit" name="flip" value="1" class="sort-direction"
+                    aria-label="{{ 'Laskeva' if order == 'desc' else 'Nouseva' }} järjestys, vaihda suuntaa">
+                {{ "▼" if order == "desc" else "▲" }}
+            </button>
 
             {% if search_author or search_year %}
                 <a href="/">Tyhjennä haku</a>
@@ -95,7 +102,8 @@
         {
             "author": search_author or none,
             "year": search_year or none,
-            "sort": sort if sort != "newest" else none
+            "sort": sort if sort != "added" else none,
+            "order": order if order != default_order else none
         }
     ) }}
 

@@ -3,9 +3,11 @@ from sqlalchemy import text
 from config import db
 from entities.citation import Citation
 
-SORT_OPTIONS = {
-    "newest": "c.id DESC",
-    "oldest": "c.id ASC",
+SORT_COLUMNS = {
+    "added": "c.id",
+    "author": "LOWER(c.author)",
+    "title": "LOWER(c.title)",
+    "year": "c.year",
 }
 
 
@@ -391,9 +393,11 @@ def _build_filters(filters):
     return where_clause, params
 
 
-def search_citations(filters=None, sort="newest", page=1, page_size=None):
+def search_citations(filters=None, sort="added", order="desc", page=1, page_size=None):
     where_clause, params = _build_filters(filters or {})
-    order_by = SORT_OPTIONS.get(sort, SORT_OPTIONS["newest"])
+    column = SORT_COLUMNS.get(sort, SORT_COLUMNS["added"])
+    direction = "ASC" if order == "asc" else "DESC"
+    order_by = f"{column} {direction}, c.id DESC"
 
     pagination_clause = ""
     if page_size is not None:

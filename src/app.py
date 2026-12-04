@@ -19,7 +19,11 @@ def index():
     year_str = request.args.get("year", "").strip()
     page = request.args.get("page", 1, type=int)
     page_size = 20
-    sort = request.args.get("sort", "newest")
+    sort = request.args.get("sort", "added")
+    order = util.sort_order(
+        sort, request.args.get("order"), request.args.get("flip")
+    )
+    default_order = util.sort_order(sort, None, False)
 
     year = None
     if year_str.isdigit():
@@ -37,7 +41,8 @@ def index():
                 page=valid_page,
                 author=author or None,
                 year=year,
-                sort=sort
+                sort=sort,
+                order=order,
             )
         )
 
@@ -45,7 +50,8 @@ def index():
         filters,
         page=page,
         page_size=page_size,
-        sort=sort
+        sort=sort,
+        order=order
     )
 
     return render_template(
@@ -55,7 +61,9 @@ def index():
         search_year=year if year is not None else "",
         page=page,
         page_count=page_count,
-        sort=sort
+        sort=sort,
+        order=order,
+        default_order=default_order,
     )
 
 

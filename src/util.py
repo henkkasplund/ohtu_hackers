@@ -243,3 +243,10 @@ def safe_next_path(path):
     if path and path.startswith("/") and not path.startswith("//") and "\\" not in path:
         return path
     return "/"
+
+def sort_order(sort, order, flip):
+    if order not in ("asc", "desc"):
+        order = "desc" if sort == "added" else "asc"
+    if flip:
+        order = "asc" if order == "desc" else "desc"
+    return order
