@@ -1,19 +1,21 @@
 {% macro pagination(endpoint, page, page_count, filters) %}
-    <nav aria-label="Sivutus">
-        {% if page > 1 %}
-            <a
-                href="{{ url_for(endpoint, page=page - 1, **filters) }}"
-                class="btn btn-secondary"
-            >Edellinen</a>
-        {% endif %}
+    {% if page_count > 1 %}
+        <nav aria-label="Sivutus">
+            {% if page > 1 %}
+                <a
+                    href="{{ url_for(endpoint, page=page - 1, **filters) }}"
+                    class="btn btn-secondary"
+                >Edellinen</a>
+            {% endif %}
 
-        <span>Sivu {{ page }} / {{ page_count }}</span>
+            <span>Sivu {{ page }} / {{ page_count }}</span>
 
-        {% if page < page_count %}
-            <a
-                href="{{ url_for(endpoint, page=page + 1, **filters) }}"
-                class="btn btn-secondary"
-            >Seuraava</a>
-        {% endif %}
-    </nav>
+            {% if page < page_count %}
+                <a
+                    href="{{ url_for(endpoint, page=page + 1, **filters) }}"
+                    class="btn btn-secondary"
+                >Seuraava</a>
+            {% endif %}
+        </nav>
+    {% endif %}
 {% endmacro %}

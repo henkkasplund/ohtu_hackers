@@ -60,7 +60,7 @@ class TestTagFilteredDownloads(unittest.TestCase):
         self.assertIn(b'value="Project"', response.data)
         self.assertIn(b"@book{Martin09,", response.data)
         self.assertIn(b"@article{CBH91,", response.data)
-        self.assertIn(b"Sivu 1 / 1", response.data)
+        self.assertNotIn(b'aria-label="Sivutus"', response.data)
         search.assert_called_once_with(tag=None, page=1, page_size=20)
 
     def test_download_page_filters_references_by_tag(self):
@@ -141,7 +141,7 @@ class TestTagFilteredDownloads(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Ei tallennettuja viitteitä.".encode(), response.data)
-        self.assertIn(b"Sivu 1 / 1", response.data)
+        self.assertNotIn(b'aria-label="Sivutus"', response.data)
         count.assert_called_once_with(tag="Unknown")
         search.assert_called_once_with(tag="Unknown", page=1, page_size=20)
 
