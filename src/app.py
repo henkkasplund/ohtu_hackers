@@ -204,6 +204,19 @@ def download_references_bibtex():
     )
 
 
+@app.route("/toggle_theme", methods=["POST"])
+def toggle_theme():
+    current = request.cookies.get("theme", "dark")
+    response = redirect(util.safe_next_path(request.form.get("next")))
+    response.set_cookie(
+        "theme",
+        util.next_theme(current),
+        max_age=60 * 60 * 24 * 365,
+        samesite="Lax",
+    )
+    return response
+
+
 @app.route("/new_todo")
 def new():
     return render_template("new_todo.html")
