@@ -175,18 +175,40 @@ def delete_reference(citation_id):
 
 @app.route("/download")
 def download_references():
-    references = citation_repository.get_all_citations()
     selected_tag = request.args.get("tag")
+    page = request.args.get("page", 1, type=int)
+    page_size = 20
     tags = citation_repository.get_all_tags()
 
-    if selected_tag:
-        references = citation_repository.get_citations_by_tag(selected_tag)
-    else:
-        references = citation_repository.get_all_citations()
+    reference_count = citation_repository.count_citations(
+        tag=selected_tag,
+    )
+    page_count = max(1, math.ceil(reference_count / page_size))
 
+    if page < 1 or page > page_count:
+        valid_page = max(1, min(page, page_count))
+        return redirect(
+            url_for(
+                "download_references",
+                page=valid_page,
+                tag=selected_tag or None,
+            )
+        )
+
+    references = citation_repository.search_citations(
+        tag=selected_tag,
+        page=page,
+        page_size=page_size,
+    )
     bibtex = [create_bibtex(ref) for ref in references]
+
     return render_template(
-        "download.html", bibtex=bibtex, tags=tags, selected_tag=selected_tag
+        "download.html",
+        bibtex=bibtex,
+        tags=tags,
+        selected_tag=selected_tag,
+        page=page,
+        page_count=page_count,
     )
 
 

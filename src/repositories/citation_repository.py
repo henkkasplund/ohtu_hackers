@@ -363,7 +363,7 @@ def get_all_tags():
     return db.session.execute(sql).fetchall()
 
 
-def search_citations(author=None, year=None, page=1, page_size=None):
+def search_citations(author=None, year=None, page=1, page_size=None, tag=None):
     conditions = []
     params = {}
 
@@ -374,6 +374,10 @@ def search_citations(author=None, year=None, page=1, page_size=None):
     if year is not None:
         conditions.append("c.year = :year")
         params["year"] = year
+
+    if tag:
+        conditions.append("c.tag = :tag")
+        params["tag"] = tag
 
     where_clause = ""
     if conditions:

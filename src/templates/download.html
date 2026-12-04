@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "pagination.html" import pagination %}
 
 {% block title %}
     Lataa viitteet
@@ -28,4 +29,10 @@
     {% else %}
         <p>Ei tallennettuja viitteitä.</p>
     {% endif %}
+    {{ pagination(
+        "download_references",
+        page,
+        page_count,
+        {"tag": selected_tag or none}
+    ) }}
 {% endblock %}
