@@ -363,18 +363,21 @@ def get_all_tags():
     return db.session.execute(sql).fetchall()
 
 
-def _build_filters(author=None, year=None, tag=None):
+def _build_filters(filters):
     conditions = []
     params = {}
 
+    author = filters.get("author")
     if author:
         conditions.append("LOWER(c.author) LIKE :author")
         params["author"] = f"%{author.strip().lower()}%"
 
+    year = filters.get("year")
     if year is not None:
         conditions.append("CAST(c.year AS TEXT) LIKE :year")
         params["year"] = f"{year}%"
 
+    tag = filters.get("tag")
     if tag:
         conditions.append("c.tag = :tag")
         params["tag"] = tag
@@ -383,8 +386,8 @@ def _build_filters(author=None, year=None, tag=None):
     return where_clause, params
 
 
-def search_citations(author=None, year=None, page=1, page_size=None, tag=None):
-    where_clause, params = _build_filters(author, year, tag)
+def search_citations(filters=None, page=1, page_size=None):
+    where_clause, params = _build_filters(filters or {})
 
     pagination_clause = ""
     if page_size is not None:
@@ -461,8 +464,8 @@ def get_citations_by_tag(tag_name):
     ]
 
 
-def count_citations(author=None, year=None, tag=None):
-    where_clause, params = _build_filters(author, year, tag)
+def count_citations(filters):
+    where_clause, params = _build_filters(filters or {})
 
     sql = text(f"""
         SELECT COUNT(*)

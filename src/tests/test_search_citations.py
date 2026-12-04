@@ -88,7 +88,7 @@ class TestSearchCitations(unittest.TestCase):
         self.app_context.pop()
 
     def test_search_by_author_case_insensitive_partial_match(self):
-        results = search_citations(author="roope")
+        results = search_citations({"author": "roope"})
         keys = [ref.citation_key for ref in results]
         self.assertEqual(keys, ["Jesse08"])
         self.assertNotIn("Kalle18", keys)
@@ -96,7 +96,7 @@ class TestSearchCitations(unittest.TestCase):
         self.assertTrue(all(isinstance(ref, Citation) for ref in results))
 
     def test_search_by_year(self):
-        results = search_citations(year=2008)
+        results = search_citations({"year": 2008})
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].citation_key, "Jesse08")
         self.assertEqual(results[0].tag, "Gradu")
@@ -105,23 +105,23 @@ class TestSearchCitations(unittest.TestCase):
         self.assertEqual(results[0].comment, "Testikommentti")
 
     def test_search_by_year_prefix(self):
-        results = search_citations(year="20")
+        results = search_citations({"year": "20"})
         self.assertEqual(
             [ref.citation_key for ref in results],
             ["Kalle18", "Jesse08"],
         )
 
     def test_search_by_author_and_year(self):
-        results = search_citations(author="Hessu", year=2018)
+        results = search_citations({"author": "Hessu", "year": 2018})
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].tag, "Gradu")
         self.assertEqual(results[0].author, "Hessu Tassu")
         self.assertEqual(results[0].citation_key, "Kalle18")
 
-        no_match = search_citations(author="Hessu", year=2008)
+        no_match = search_citations({"author": "Hessu", "year": 2008})
         self.assertEqual(no_match, [])
 
-        empty = search_citations(author="Väinö", year=2018)
+        empty = search_citations({"author": "Väinö", "year": 2018})
         self.assertEqual(empty, [])
 
     def test_search_with_no_filters_returns_all(self):
@@ -194,7 +194,7 @@ class TestSearchCitations(unittest.TestCase):
                 self.assertEqual(
                     next(
                         reference
-                        for reference in search_citations(author=citation.author)
+                        for reference in search_citations({"author": citation.author})
                         if reference.citation_key == citation.citation_key
                     ).comment,
                     citation.comment,

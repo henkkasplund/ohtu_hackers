@@ -24,10 +24,8 @@ def index():
     if year_str.isdigit():
         year = year_str
 
-    reference_count = citation_repository.count_citations(
-        author=author or None,
-        year=year,
-    )
+    filters = {"author": author or None, "year": year}
+    reference_count = citation_repository.count_citations(filters)
     page_count = max(1, math.ceil(reference_count / page_size))
 
     if page < 1 or page > page_count:
@@ -42,8 +40,7 @@ def index():
         )
 
     references = citation_repository.search_citations(
-        author=author or None,
-        year=year,
+        filters,
         page=page,
         page_size=page_size,
     )
@@ -183,9 +180,8 @@ def download_references():
     page_size = 20
     tags = citation_repository.get_all_tags()
 
-    reference_count = citation_repository.count_citations(
-        tag=selected_tag,
-    )
+    filters = {"tag": selected_tag}
+    reference_count = citation_repository.count_citations(filters)
     page_count = max(1, math.ceil(reference_count / page_size))
 
     if page < 1 or page > page_count:
@@ -198,8 +194,9 @@ def download_references():
             )
         )
 
+    filters = {"tag": selected_tag}
     references = citation_repository.search_citations(
-        tag=selected_tag,
+        filters,
         page=page,
         page_size=page_size,
     )
