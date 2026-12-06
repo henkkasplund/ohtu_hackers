@@ -96,8 +96,8 @@ class TestSearchCitations(CitationDatabaseTestCase):
         self.assertEqual(keys, ["Jesse08"])
         self.assertTrue(all(isinstance(ref, Citation) for ref in results))
 
-    def test_search_by_year(self):
-        results = search_citations({"year": 2008})
+    def test_search_by_single_year_range(self):
+        results = search_citations({"year_from": 2008, "year_to": 2008})
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].citation_key, "Jesse08")
         self.assertEqual(results[0].tag, "Gradu")
@@ -105,23 +105,27 @@ class TestSearchCitations(CitationDatabaseTestCase):
         self.assertEqual(results[0].reference_type_display_name, "Kirja")
         self.assertEqual(results[0].comment, "Testikommentti")
 
-    def test_search_by_year_prefix(self):
-        results = search_citations({"year": "20"})
-        self.assertEqual(
-            [ref.citation_key for ref in results],
-            ["Kalle18", "Jesse08"],
-        )
+    def test_search_by_year_from_only(self):
+        results = search_citations({"year_from": 2000})
+        self.assertEqual([ref.citation_key for ref in results], ["Kalle18", "Jesse08"])
 
-    def test_search_by_query_and_year(self):
+    def test_search_by_year_to_only(self):
+        results = search_citations({"year_to": 2000})
+        self.assertEqual([ref.citation_key for ref in results], ["Markku97"])
+
+    def test_search_by_year_range(self):
+        results = search_citations({"year_from": 1990, "year_to": 2010})
+        self.assertEqual([ref.citation_key for ref in results], ["Markku97", "Jesse08"])
+
+    def test_search_by_query_and_year_range(self):
         columns = ["author"]
-        results = search_citations({"query": "Hessu", "columns": columns, "year": 2018})
+        results = search_citations(
+            {"query": "Hessu", "columns": columns, "year_from": 2018, "year_to": 2018}
+        )
         self.assertEqual([ref.citation_key for ref in results], ["Kalle18"])
 
         self.assertEqual(
-            search_citations({"query": "Hessu", "columns": columns, "year": 2008}), []
-        )
-        self.assertEqual(
-            search_citations({"query": "Väinö", "columns": columns, "year": 2018}), []
+            search_citations({"query": "Hessu", "columns": columns, "year_to": 2010}), []
         )
 
     def test_search_with_no_filters_returns_all(self):

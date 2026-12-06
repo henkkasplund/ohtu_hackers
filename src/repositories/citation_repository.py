@@ -392,10 +392,15 @@ def _build_filters(filters):
         conditions.append("(" + " OR ".join(likes) + ")")
         params["query"] = f"%{query.strip().lower()}%"
 
-    year = filters.get("year")
-    if year is not None:
-        conditions.append("CAST(c.year AS TEXT) LIKE :year")
-        params["year"] = f"{year}%"
+    year_from = filters.get("year_from")
+    if year_from is not None:
+        conditions.append("c.year >= :year_from")
+        params["year_from"] = year_from
+
+    year_to = filters.get("year_to")
+    if year_to is not None:
+        conditions.append("c.year <= :year_to")
+        params["year_to"] = year_to
 
     tag = filters.get("tag")
     if tag:

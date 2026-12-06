@@ -19,15 +19,26 @@
                 value="{{ search_query or '' }}"
             />
 
-            <label for="year">Vuosi:</label>
+            <label for="year_from">Vuosi:</label>
             <input
                 type="number"
-                id="year"
-                name="year"
+                id="year_from"
+                name="year_from"
                 min="0"
                 step="1"
-                title="Syötä tarkka vuosi tai sen alku (esim. 20)"
-                value="{{ search_year or '' }}"
+                placeholder="alkaen"
+                value="{{ search_year_from or '' }}"
+            />
+            <span aria-hidden="true">–</span>
+            <input
+                type="number"
+                id="year_to"
+                name="year_to"
+                min="0"
+                step="1"
+                placeholder="asti"
+                aria-label="Vuosi asti"
+                value="{{ search_year_to or '' }}"
             />
 
             <button type="submit">Hae</button>
@@ -47,7 +58,7 @@
                 </button>
             </div>
 
-            {% if search_query or search_year %}
+            {% if search_query or search_year_from or search_year_to %}
                 <a href="/">Tyhjennä haku</a>
             {% endif %}
 
@@ -119,7 +130,7 @@
         </table>
     </div>
 
-    {% elif search_query or search_year %}
+    {% elif search_query or search_year_from or search_year_to %}
     <p class="empty">Hakuehdoilla ei löytynyt viitteitä.</p>
     {% else %}
     <p class="empty">Ei tallennettuja viitteitä.</p>
@@ -131,21 +142,21 @@
         page_count,
         {
             "q": search_query or none,
-            "year": search_year or none,
+            "year_from": search_year_from or none,
+            "year_to": search_year_to or none,
             "sort": sort if sort != "added" else none,
             "order": order if order != default_order else none
         }
     ) }}
 
     <script>
-        const yearInput = document.getElementById("year");
-        if (yearInput) {
-            yearInput.addEventListener("keydown", (event) => {
+        document.querySelectorAll('input[type="number"]').forEach((input) => {
+            input.addEventListener("keydown", (event) => {
                 if (["-", "+", ".", "e", "E"].includes(event.key)) {
                     event.preventDefault();
                 }
             });
-        }
+        });
     </script>
 
 {% endblock %}

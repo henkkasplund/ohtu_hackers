@@ -273,3 +273,13 @@ def choose_columns(submitted, cookie_value):
     if submitted is not None:
         return get_columns(submitted)
     return get_columns((cookie_value or "").split(","))
+
+def parse_year(value):
+    value = (value or "").strip()
+    return int(value) if value.isdigit() else None
+
+
+def year_range(year_from, year_to):
+    if year_from is not None and year_to is not None and year_from > year_to:
+        return year_to, year_from
+    return year_from, year_to

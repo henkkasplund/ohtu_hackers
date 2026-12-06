@@ -28,7 +28,8 @@ Search Citations By Exact Year
     Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
 
     Go To    ${HOME_URL}/
-    Fill Text    input[name="year"]    1968
+    Fill Text    input[name="year_from"]    1968
+    Fill Text    input[name="year_to"]    1968
     Click    button >> text=Hae
 
     Get Text    body    *=    TAOCP Vol 1
@@ -36,7 +37,7 @@ Search Citations By Exact Year
     ${body}=    Get Text    body
     Should Not Contain    ${body}    LaTeX Guide
 
-Search Citations By Century Prefix
+Search Citations By Year Range
     Add Tag    cs
     Add Tag    alg
     Create Sample Book Citation    knuth2008    Donald E. Knuth    Modern Computing    2008    Addison-Wesley    cs
@@ -44,12 +45,13 @@ Search Citations By Century Prefix
     Create Sample Book Citation    knuth1997    Donald E. Knuth    Classic Computing    1997    Addison-Wesley    cs
 
     Go To    ${HOME_URL}/
-    Fill Text    input[name="year"]    20
+    Fill Text    input[name="year_from"]    2000
+    Fill Text    input[name="year_to"]    2010
     Click    button >> text=Hae
 
     Get Text    body    *=    Modern Computing
-    Get Text    body    *=    Modern Typesetting
     ${body}=    Get Text    body
+    Should Not Contain    ${body}    Modern Typesetting
     Should Not Contain    ${body}    Classic Computing
 
 Search Citations By Combined Author And Year
@@ -61,7 +63,8 @@ Search Citations By Combined Author And Year
 
     Go To    ${HOME_URL}/
     Fill Text    input[name="q"]    Knuth
-    Fill Text    input[name="year"]    1973
+    Fill Text    input[name="year_from"]    1973
+    Fill Text    input[name="year_to"]    1973
     Click    button >> text=Hae
 
     Get Text    body    *=    Sorting Search
@@ -87,7 +90,8 @@ Search With No Matching Results
 
     Go To    ${HOME_URL}/
     Fill Text    input[name="q"]    nonexistent_author
-    Fill Text    input[name="year"]    1999
+    Fill Text    input[name="year_from"]    1999
+    Fill Text    input[name="year_to"]    1999
     Click    button >> text=Hae
 
     Get Text    body    *=    Hakuehdoilla ei löytynyt viitteitä.
@@ -100,7 +104,7 @@ Non-Numeric Year Query Parameter Still Filters By Search
     Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
     Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
 
-    Go To    ${HOME_URL}/?q=Lamport&year=not-a-year
+    Go To    ${HOME_URL}/?q=Lamport&year_from=not-a-year
 
     Get Text    body    *=    LaTeX Guide
     ${body}=    Get Text    body

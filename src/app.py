@@ -27,7 +27,6 @@ def _save_columns(response, columns):
 @app.route("/")
 def index():
     query = request.args.get("q", "").strip()
-    year_str = request.args.get("year", "").strip()
     page = request.args.get("page", 1, type=int)
     sort = request.args.get("sort", "added")
     order = util.sort_order(
@@ -37,11 +36,18 @@ def index():
     submitted = request.args.getlist("cols") if request.args.get("columns_set") else None
     columns = util.choose_columns(submitted, request.cookies.get("columns"))
 
-    year = None
-    if year_str.isdigit():
-        year = year_str
+    year_from, year_to = util.year_range(
+        util.parse_year(request.args.get("year_from")),
+        util.parse_year(request.args.get("year_to")),
+    )
 
-    filters = {"query": query or None, "year": year, "columns": columns}
+    filters = {
+        "query": query or None,
+        "year_from": year_from,
+        "year_to": year_to,
+        "columns": columns,
+    }
+
     reference_count = citation_repository.count_citations(filters)
     page_count = max(1, math.ceil(reference_count / PAGE_SIZE))
 
@@ -51,7 +57,8 @@ def index():
             "index",
             page=valid_page,
             q=query or None,
-            year=year,
+            year_from=year_from,
+            year_to=year_to,
             sort=sort,
             order=order,
         ))
@@ -69,7 +76,8 @@ def index():
         "index.html",
         references=references,
         search_query=query,
-        search_year=year if year is not None else "",
+        search_year_from=year_from,
+        search_year_to=year_to,
         page=page,
         page_count=page_count,
         sort=sort,
