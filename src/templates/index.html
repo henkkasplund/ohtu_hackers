@@ -10,12 +10,13 @@
         <h1>Tallennetut viitteet</h1>
 
         <form action="/" method="GET" class="toolbar-group">
-            <label for="author">Kirjoittaja:</label>
+            <label for="q">Hae:</label>
             <input
-                type="text"
-                id="author"
-                name="author"
-                value="{{ search_author or '' }}"
+                type="search"
+                id="q"
+                name="q"
+                title="Hakee näkyvistä sarakkeista"
+                value="{{ search_query or '' }}"
             />
 
             <label for="year">Vuosi:</label>
@@ -46,7 +47,7 @@
                 </button>
             </div>
 
-            {% if search_author or search_year %}
+            {% if search_query or search_year %}
                 <a href="/">Tyhjennä haku</a>
             {% endif %}
 
@@ -118,7 +119,7 @@
         </table>
     </div>
 
-    {% elif search_author or search_year %}
+    {% elif search_query or search_year %}
     <p class="empty">Hakuehdoilla ei löytynyt viitteitä.</p>
     {% else %}
     <p class="empty">Ei tallennettuja viitteitä.</p>
@@ -129,7 +130,7 @@
         page,
         page_count,
         {
-            "author": search_author or none,
+            "q": search_query or none,
             "year": search_year or none,
             "sort": sort if sort != "added" else none,
             "order": order if order != default_order else none

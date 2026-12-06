@@ -12,7 +12,7 @@ Search Citations By Partial Author Case-Insensitively
     Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
 
     Go To    ${HOME_URL}/
-    Fill Text    input[name="author"]    knuth
+    Fill Text    input[name="q"]    knuth
     Click    button >> text=Hae
 
     Get Text    body    *=    TAOCP Vol 1
@@ -60,7 +60,7 @@ Search Citations By Combined Author And Year
     Create Sample Book Citation    lamport1973    Leslie Lamport    Early Lamport    1973    Addison-Wesley    latex
 
     Go To    ${HOME_URL}/
-    Fill Text    input[name="author"]    Knuth
+    Fill Text    input[name="q"]    Knuth
     Fill Text    input[name="year"]    1973
     Click    button >> text=Hae
 
@@ -86,7 +86,7 @@ Search With No Matching Results
     Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
 
     Go To    ${HOME_URL}/
-    Fill Text    input[name="author"]    nonexistent_author
+    Fill Text    input[name="q"]    nonexistent_author
     Fill Text    input[name="year"]    1999
     Click    button >> text=Hae
 
@@ -100,7 +100,7 @@ Non-Numeric Year Query Parameter Still Filters By Author
     Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
     Create Sample Book Citation    lamport1994    Leslie Lamport    LaTeX Guide    1994    Addison-Wesley    latex
 
-    Go To    ${HOME_URL}/?author=Lamport&year=not-a-year
+    Go To    ${HOME_URL}/?q=Lamport&year=not-a-year
 
     Get Text    body    *=    LaTeX Guide
     ${body}=    Get Text    body

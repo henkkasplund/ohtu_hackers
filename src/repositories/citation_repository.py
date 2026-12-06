@@ -10,6 +10,15 @@ SORT_COLUMNS = {
     "year": "c.year",
 }
 
+SEARCH_FIELDS = {
+    "author": ["c.author"],
+    "title": ["c.title"],
+    "publication": ["c.publisher", "c.journal", "c.booktitle", "c.url"],
+    "type": ["rt.display_name"],
+    "tag": ["c.tag"],
+    "comment": ["c.comment"],
+}
+
 
 def set_done(todo_id):
     sql = text("UPDATE todos SET done = TRUE WHERE id = :id")
@@ -374,10 +383,14 @@ def _build_filters(filters):
     conditions = []
     params = {}
 
-    author = filters.get("author")
-    if author:
-        conditions.append("LOWER(c.author) LIKE :author")
-        params["author"] = f"%{author.strip().lower()}%"
+    query = filters.get("query")
+    if query:
+        fields = ["c.citation_key"]
+        for column in filters.get("columns", []):
+            fields.extend(SEARCH_FIELDS.get(column, []))
+        likes = [f"LOWER({field}) LIKE :query" for field in fields]
+        conditions.append("(" + " OR ".join(likes) + ")")
+        params["query"] = f"%{query.strip().lower()}%"
 
     year = filters.get("year")
     if year is not None:
@@ -474,7 +487,7 @@ def get_citations_by_tag(tag_name):
     ]
 
 
-def count_citations(filters):
+def count_citations(filters=None):
     where_clause, params = _build_filters(filters or {})
 
     sql = text(f"""

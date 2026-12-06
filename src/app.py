@@ -26,7 +26,7 @@ def _save_columns(response, columns):
 
 @app.route("/")
 def index():
-    author = request.args.get("author", "").strip()
+    query = request.args.get("q", "").strip()
     year_str = request.args.get("year", "").strip()
     page = request.args.get("page", 1, type=int)
     sort = request.args.get("sort", "added")
@@ -41,7 +41,7 @@ def index():
     if year_str.isdigit():
         year = year_str
 
-    filters = {"author": author or None, "year": year}
+    filters = {"query": query or None, "year": year, "columns": columns}
     reference_count = citation_repository.count_citations(filters)
     page_count = max(1, math.ceil(reference_count / PAGE_SIZE))
 
@@ -50,7 +50,7 @@ def index():
         response = redirect(url_for(
             "index",
             page=valid_page,
-            author=author or None,
+            q=query or None,
             year=year,
             sort=sort,
             order=order,
@@ -68,7 +68,7 @@ def index():
     response = make_response(render_template(
         "index.html",
         references=references,
-        search_author=author,
+        search_query=query,
         search_year=year if year is not None else "",
         page=page,
         page_count=page_count,
