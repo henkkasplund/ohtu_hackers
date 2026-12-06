@@ -1,6 +1,6 @@
 import math
 
-from flask import Response, jsonify, redirect, render_template, request, url_for
+from flask import Response, jsonify, redirect, render_template, request, url_for, make_response
 from sqlalchemy.exc import IntegrityError
 
 import util
@@ -12,23 +12,30 @@ from repositories import citation_repository
 
 app.register_blueprint(doi_bp)
 
+PAGE_SIZE = 20
+
+
+def _save_columns(response, columns):
+    if request.args.get("columns_set"):
+        response.set_cookie(
+            "columns", ",".join(columns),
+            max_age=60 * 60 * 24 * 365, samesite="Lax",
+        )
+    return response
+
 
 @app.route("/")
 def index():
     author = request.args.get("author", "").strip()
     year_str = request.args.get("year", "").strip()
     page = request.args.get("page", 1, type=int)
-    page_size = 20
     sort = request.args.get("sort", "added")
     order = util.sort_order(
         sort, request.args.get("order"), request.args.get("flip")
     )
     default_order = util.sort_order(sort, None, False)
-    if request.args.get("columns_set"):
-        columns = util.get_columns(request.args.getlist("cols"))
-    else:
-        columns = list(util.DEFAULT_COLUMNS)
-    custom_columns = columns if columns != util.DEFAULT_COLUMNS else None
+    submitted = request.args.getlist("cols") if request.args.get("columns_set") else None
+    columns = util.choose_columns(submitted, request.cookies.get("columns"))
 
     year = None
     if year_str.isdigit():
@@ -36,32 +43,29 @@ def index():
 
     filters = {"author": author or None, "year": year}
     reference_count = citation_repository.count_citations(filters)
-    page_count = max(1, math.ceil(reference_count / page_size))
+    page_count = max(1, math.ceil(reference_count / PAGE_SIZE))
 
     if page < 1 or page > page_count:
         valid_page = max(1, min(page, page_count))
-        return redirect(
-            url_for(
-                "index",
-                page=valid_page,
-                author=author or None,
-                year=year,
-                sort=sort,
-                order=order,
-                cols=custom_columns,
-                columns_set=1 if custom_columns else None,
-            )
-        )
+        response = redirect(url_for(
+            "index",
+            page=valid_page,
+            author=author or None,
+            year=year,
+            sort=sort,
+            order=order,
+        ))
+        return _save_columns(response, columns)
 
     references = citation_repository.search_citations(
         filters,
         page=page,
-        page_size=page_size,
+        page_size=PAGE_SIZE,
         sort=sort,
         order=order,
     )
 
-    return render_template(
+    response = make_response(render_template(
         "index.html",
         references=references,
         search_author=author,
@@ -73,8 +77,8 @@ def index():
         default_order=default_order,
         columns=columns,
         column_labels=util.COLUMN_LABELS,
-        custom_columns=custom_columns,
-    )
+    ))
+    return _save_columns(response, columns)
 
 
 @app.route("/add_reference", methods=["GET", "POST"])
@@ -199,12 +203,11 @@ def delete_reference(citation_id):
 def download_references():
     selected_tag = request.args.get("tag")
     page = request.args.get("page", 1, type=int)
-    page_size = 20
     tags = citation_repository.get_all_tags()
 
     filters = {"tag": selected_tag}
     reference_count = citation_repository.count_citations(filters)
-    page_count = max(1, math.ceil(reference_count / page_size))
+    page_count = max(1, math.ceil(reference_count / PAGE_SIZE))
 
     if page < 1 or page > page_count:
         valid_page = max(1, min(page, page_count))
@@ -220,7 +223,7 @@ def download_references():
     references = citation_repository.search_citations(
         filters,
         page=page,
-        page_size=page_size,
+        page_size=PAGE_SIZE,
     )
     bibtex = [create_bibtex(ref) for ref in references]
 

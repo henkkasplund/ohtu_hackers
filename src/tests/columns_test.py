@@ -1,5 +1,5 @@
 import unittest
-from util import get_columns, DEFAULT_COLUMNS, COLUMN_LABELS
+from util import get_columns, choose_columns, DEFAULT_COLUMNS, COLUMN_LABELS
 
 
 class TestResolveColumns(unittest.TestCase):
@@ -17,3 +17,17 @@ class TestResolveColumns(unittest.TestCase):
 
     def test_all_columns_including_comment(self):
         self.assertEqual(get_columns(list(COLUMN_LABELS)), list(COLUMN_LABELS))
+
+
+class TestChooseColumns(unittest.TestCase):
+    def test_submitted_selection_wins_over_cookie(self):
+        self.assertEqual(choose_columns(["title"], "author,year"), ["title"])
+
+    def test_cookie_is_used_when_nothing_submitted(self):
+        self.assertEqual(choose_columns(None, "author,year"), ["author", "year"])
+
+    def test_missing_cookie_gives_default(self):
+        self.assertEqual(choose_columns(None, None), DEFAULT_COLUMNS)
+
+    def test_garbage_cookie_gives_default(self):
+        self.assertEqual(choose_columns(None, "foo,,bar"), DEFAULT_COLUMNS)

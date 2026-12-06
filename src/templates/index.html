@@ -132,9 +132,7 @@
             "author": search_author or none,
             "year": search_year or none,
             "sort": sort if sort != "added" else none,
-            "order": order if order != default_order else none,
-            "cols": custom_columns,
-            "columns_set": 1 if custom_columns else none
+            "order": order if order != default_order else none
         }
     ) }}
 

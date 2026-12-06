@@ -22,11 +22,6 @@ COLUMN_LABELS = {
 DEFAULT_COLUMNS = ["author", "title", "year", "publication", "type", "tag"]
 
 
-def get_columns(selected):
-    columns = [column for column in COLUMN_LABELS if column in selected]
-    return columns if columns else list(DEFAULT_COLUMNS)
-
-
 def validate_todo(content):
     if len(content) < 5:
         raise UserInputError("Todo content length must be greater than 4")
@@ -267,3 +262,14 @@ def sort_order(sort, order, flip):
     if flip:
         order = "asc" if order == "desc" else "desc"
     return order
+
+
+def get_columns(selected):
+    columns = [column for column in COLUMN_LABELS if column in selected]
+    return columns if columns else list(DEFAULT_COLUMNS)
+
+
+def choose_columns(submitted, cookie_value):
+    if submitted is not None:
+        return get_columns(submitted)
+    return get_columns((cookie_value or "").split(","))
