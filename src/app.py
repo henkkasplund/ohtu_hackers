@@ -24,6 +24,11 @@ def index():
         sort, request.args.get("order"), request.args.get("flip")
     )
     default_order = util.sort_order(sort, None, False)
+    if request.args.get("columns_set"):
+        columns = util.get_columns(request.args.getlist("cols"))
+    else:
+        columns = list(util.DEFAULT_COLUMNS)
+    custom_columns = columns if columns != util.DEFAULT_COLUMNS else None
 
     year = None
     if year_str.isdigit():
@@ -43,6 +48,8 @@ def index():
                 year=year,
                 sort=sort,
                 order=order,
+                cols=custom_columns,
+                columns_set=1 if custom_columns else None,
             )
         )
 
@@ -51,7 +58,7 @@ def index():
         page=page,
         page_size=page_size,
         sort=sort,
-        order=order
+        order=order,
     )
 
     return render_template(
@@ -64,6 +71,9 @@ def index():
         sort=sort,
         order=order,
         default_order=default_order,
+        columns=columns,
+        column_labels=util.COLUMN_LABELS,
+        custom_columns=custom_columns,
     )
 
 

@@ -10,6 +10,23 @@ class UserInputError(Exception):
     pass
 
 
+COLUMN_LABELS = {
+    "author": "Kirjoittaja",
+    "title": "Otsikko",
+    "year": "Vuosi",
+    "publication": "Julkaisu",
+    "type": "Tyyppi",
+    "tag": "Tagi",
+    "comment": "Kommentti",
+}
+DEFAULT_COLUMNS = ["author", "title", "year", "publication", "type", "tag"]
+
+
+def get_columns(selected):
+    columns = [column for column in COLUMN_LABELS if column in selected]
+    return columns if columns else list(DEFAULT_COLUMNS)
+
+
 def validate_todo(content):
     if len(content) < 5:
         raise UserInputError("Todo content length must be greater than 4")
