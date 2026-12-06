@@ -23,6 +23,7 @@ Reset Application
     Go To  ${RESET_URL}
     Get Text  body  *=  db reset
     Add Tag    Gradu
+    Delete All Cookies
 
 Add Tag
     [Arguments]    ${tag_name}

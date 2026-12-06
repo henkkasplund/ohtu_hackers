@@ -94,7 +94,7 @@ Search With No Matching Results
     ${body}=    Get Text    body
     Should Not Contain    ${body}    TAOCP Vol 1
 
-Non-Numeric Year Query Parameter Still Filters By Author
+Non-Numeric Year Query Parameter Still Filters By Search
     Add Tag    cs
     Add Tag    latex
     Create Sample Book Citation    knuth1968    Donald E. Knuth    TAOCP Vol 1    1968    Addison-Wesley    cs
@@ -138,6 +138,39 @@ Reference List Can Be Sorted By Title
     Go To    ${HOME_URL}/
     Select Options By    id=sort    value    title
     Get Text    tbody tr:first-child    *=    alpha2001
+
+Columns Can Be Hidden
+    Create Sample Book Citation    Knuth84    Donald Knuth    The TeXbook    1984    Addison    Gradu
+    Go To    ${HOME_URL}/
+    Get Element Count    th >> text="Otsikko"    ==    1
+    Uncheck Checkbox    input[name="cols"][value="title"]
+    Get Element Count    th >> text="Otsikko"    ==    0
+    Get Element Count    th >> text="Avain"    ==    1
+
+Comment Column Can Be Shown
+    Create Sample Book Citation    Knuth84    Donald Knuth    The TeXbook    1984    Addison    Gradu
+    Go To    ${HOME_URL}/
+    Get Element Count    th >> text="Kommentti"    ==    0
+    Check Checkbox    input[name="cols"][value="comment"]
+    Get Element Count    th >> text="Kommentti"    ==    1
+
+Column Selection Is Remembered
+    Create Sample Book Citation    Knuth84    Donald Knuth    The TeXbook    1984    Addison    Gradu
+    Go To    ${HOME_URL}/
+    Uncheck Checkbox    input[name="cols"][value="title"]
+    Get Element Count    th >> text="Otsikko"    ==    0
+    Go To    ${HOME_URL}/add_reference
+    Go To    ${HOME_URL}/
+    Get Element Count    th >> text="Otsikko"    ==    0
+
+Search Uses Only Visible Columns
+    Create Sample Book Citation    Knuth84    Donald Knuth    The TeXbook    1984    Addison    Gradu
+    Go To    ${HOME_URL}/
+    Fill Text    input[name="q"]    texbook
+    Click    button >> text=Hae
+    Get Text    tbody    *=    Knuth84
+    Uncheck Checkbox    input[name="cols"][value="title"]
+    Get Text    .empty    ==    Hakuehdoilla ei löytynyt viitteitä.
 
 *** Keywords ***
 Create Sample Book Citation
