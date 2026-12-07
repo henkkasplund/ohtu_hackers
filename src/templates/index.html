@@ -10,12 +10,13 @@
         <h1>Tallennetut viitteet</h1>
 
         <form action="/" method="GET" class="toolbar-group search-form">
-            <label for="q">Hae:</label>
+            <label for="q">Haku:</label>
             <input
                 type="search"
                 id="q"
                 name="q"
-                title="Hakee näkyvistä sarakkeista"
+                placeholder="Näkyvät sarakkeet"
+                title="Hakee avaimesta ja näkyvistä sarakkeista"
                 value="{{ search_query or '' }}"
             />
 
