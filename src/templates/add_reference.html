@@ -109,7 +109,7 @@
 
         <div>
           <label for="comment">Kommentti (Comment):</label>
-          <textarea id="comment" name="comment" rows="4" cols="50" maxlength="200" style="resize: none; overflow: hidden;">{{ request.args.get('comment', '') }}</textarea>
+          <textarea id="comment" name="comment" rows="4" maxlength="200">{{ request.args.get('comment', '') }}</textarea>
         </div>
 
         <button type="submit" class="btn">

@@ -156,34 +156,27 @@ textarea:focus {
   margin: 0;
 }
 
-.toolbar form {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1;
-}
-
 .toolbar-end {
-    margin-left: auto;
+  margin-left: auto;
 }
 
-.toolbar > form.toolbar-group {
-    flex-wrap: wrap;
+.search-form {
+  flex: 1;
 }
 
 .column-picker {
-    flex-basis: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    border: none;
-    padding: 0;
-    margin: 0;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: none;
+  padding: 0;
+  margin: 0;
 }
 
 .column-picker legend {
-    float: left;
-    margin-right: 0.25rem;
+  float: left;
+  margin-right: 0.25rem;
 }
 
 table {
@@ -257,15 +250,14 @@ td a:hover {
   color: var(--text-muted);
 }
 
-.form-note {
-  margin: 0 0 16px;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
 .reference-form div:has(> [required]) > label::after {
   content: " *";
   color: #f87171;
+}
+
+.reference-form textarea {
+  resize: none;
+  overflow: hidden;
 }
 
 .bibtex {
