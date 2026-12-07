@@ -46,7 +46,7 @@ class TestTagManagement(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers["Location"], "/add_reference")
+        self.assertEqual(response.headers["Location"], "/tags")
         add_tag.assert_called_once_with("New Tag")
 
     def test_add_tag_rejects_blank_name(self):
