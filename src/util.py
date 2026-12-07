@@ -6,10 +6,6 @@ from entities.citation import Citation
 from repositories import citation_repository
 
 
-class UserInputError(Exception):
-    pass
-
-
 COLUMN_LABELS = {
     "author": "Kirjoittaja",
     "title": "Otsikko",
@@ -20,6 +16,21 @@ COLUMN_LABELS = {
     "comment": "Kommentti",
 }
 DEFAULT_COLUMNS = ["author", "title", "year", "publication", "type", "tag"]
+
+
+class UserInputError(Exception):
+    pass
+
+
+def validate_tag(tag_name):
+    if not tag_name or not tag_name.strip():
+        raise UserInputError("Tagin nimi ei voi olla tyhjä.")
+
+    tag_name = " ".join(tag_name.split())
+    if citation_repository.tag_exists(tag_name):
+        raise UserInputError("Tagi on jo olemassa.")
+
+    return tag_name
 
 
 def validate_todo(content):
@@ -255,6 +266,7 @@ def safe_next_path(path):
     if path and path.startswith("/") and not path.startswith("//") and "\\" not in path:
         return path
     return "/"
+
 
 def sort_order(sort, order, flip):
     if order not in ("asc", "desc"):

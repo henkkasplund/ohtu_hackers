@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Tägit
+{% endblock %}
+
+{% block toolbar %}
+    <div class="toolbar">
+        <h1>Tägien hallinta</h1>
+
+        <form action="/add_tag" method="POST" class="toolbar-group">
+            <label for="new_tag_name">Lisää tägi:</label>
+            <input type="text" id="new_tag_name" name="tag_name" required>
+            <button type="submit" class="btn">Lisää</button>
+        </form>
+
+        {% if tags %}
+            <form action="/delete_tag" method="POST" class="toolbar-group toolbar-end">
+                <label for="delete_tag_id">Poista tägi:</label>
+                <select id="delete_tag_id" name="tag_id" required>
+                    <option value="" disabled selected>Valitse tägi</option>
+                    {% for tag in tags %}
+                        <option value="{{ tag.id }}">{{ tag.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-danger">Poista</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block body %}
+    {% if tags %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Olemassa olevat tägit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tag in tags %}
+                        <tr>
+                            <td>{{ tag.name }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">Ei tägejä.</p>
+    {% endif %}
+{% endblock %}

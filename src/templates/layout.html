@@ -32,6 +32,14 @@
         {% endif %}>
         BibTeX
       </a>
+
+      <a href="/tags"
+        {% if request.path == "/tags" %}
+          class="active"
+        {% endif %}>
+        Tägit
+      </a>
+
       <form action="/toggle_theme" method="post" class="theme-form">
         <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
         <button type="submit" class="theme-toggle" role="switch"
