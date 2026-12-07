@@ -231,7 +231,7 @@ def add_tag():
     except IntegrityError:
         return "Tagi on jo olemassa.", 400
 
-    return redirect("/add_reference")
+    return redirect("/tags")
 
 
 @app.route("/delete_tag", methods=["POST"])
