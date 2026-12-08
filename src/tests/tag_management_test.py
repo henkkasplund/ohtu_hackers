@@ -35,6 +35,39 @@ class TestTagManagement(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(b'action="/add_tag"', response.data)
         self.assertNotIn(b'id="new_tag_name"', response.data)
+        self.assertNotIn(b'id="reference_type_name"', response.data)
+        self.assertNotIn(b'id="doi"', response.data)
+        self.assertIn(b'href="/tags"', response.data)
+
+    def test_add_reference_requires_tag_before_other_fields(self):
+        tags = [self.tag]
+        with (
+            patch("app.citation_repository.get_all_tags", return_value=tags),
+            patch(
+                "app.citation_repository.get_reference_types",
+                return_value=[SimpleNamespace(name="book", display_name="Kirja")],
+            ),
+        ):
+            initial_response = self.client.get("/add_reference")
+            selected_tag_response = self.client.get(
+                "/add_reference", query_string={"tag_name": "Gradu"}
+            )
+            selected_type_response = self.client.get(
+                "/add_reference",
+                query_string={
+                    "tag_name": "Gradu",
+                    "reference_type_name": "book",
+                },
+            )
+
+        self.assertEqual(initial_response.status_code, 200)
+        self.assertIn(b'id="tag_name"', initial_response.data)
+        self.assertNotIn(b'id="reference_type_name"', initial_response.data)
+        self.assertNotIn(b'id="citation_key"', initial_response.data)
+        self.assertIn(b'id="reference_type_name"', selected_tag_response.data)
+        self.assertNotIn(b'id="citation_key"', selected_tag_response.data)
+        self.assertIn(b'id="citation_key"', selected_type_response.data)
+        self.assertIn(b'name="tag_name" value="Gradu"', selected_type_response.data)
 
     def test_add_tag_saves_tag_and_redirects(self):
         with (

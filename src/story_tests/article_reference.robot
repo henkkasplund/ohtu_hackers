@@ -7,11 +7,11 @@ Test Setup       Reset Application
 *** Test Cases ***
 Article Reference Can Be Submitted
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Artikkeli
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  CBH91
-    Select Options By    select#tag_name    label    Gradu
     Fill Text  id=author  Allan Collins and John Seely Brown and Ann Holum
     Fill Text  id=title  Cognitive apprenticeship: making thinking visible
     Fill Text  id=journal  American Educator
@@ -81,11 +81,11 @@ Article Reference With Existing Key Is Rejected
 Add Article Reference
     [Arguments]  ${title}=Cognitive apprenticeship: making thinking visible  ${year}=1991
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Artikkeli
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  CBH91
-    Select Options By  select#tag_name  label  Gradu
     Fill Text  id=author  Allan Collins and John Seely Brown and Ann Holum
     Fill Text  id=title  ${title}
     Fill Text  id=journal  American Educator

@@ -70,12 +70,12 @@ Add Online Reference
 
 Open Online Reference Form
     Go To    ${HOME_URL}/add_reference
+    Choose Reference Tag    Gradu
     Select Options By    id=reference_type_name    value    online
     Click    button >> text=Valitse
 
 Fill Online Reference Form
     Fill Text    id=citation_key    Web2024
-    Select Options By    id=tag_name    label    Gradu
     Fill Text    id=author    Ada Lovelace
     Fill Text    id=title    Notes on computing
     Fill Text    id=year    2024

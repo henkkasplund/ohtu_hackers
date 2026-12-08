@@ -98,9 +98,10 @@ def fetch_doi_metadata(doi: str, timeout: float = 5.0) -> dict:
 @doi_bp.route("/import_doi", methods=["POST"])
 def import_doi():
     doi = normalize_doi(request.form.get("doi", ""))
+    tag_name = request.form.get("tag_name")
     if not doi:
         flash("Syötä kelvollinen DOI-tunniste.", "error")
-        return redirect(url_for("add_reference"))
+        return redirect(url_for("add_reference", tag_name=tag_name))
 
     try:
         meta = fetch_doi_metadata(doi)
@@ -109,10 +110,13 @@ def import_doi():
             flash("DOI-tunnistetta ei löytynyt.", "error")
         else:
             flash(f"DOI-haku epäonnistui (HTTP {exc.code}).", "error")
-        return redirect(url_for("add_reference"))
+        return redirect(url_for("add_reference", tag_name=tag_name))
     except (urllib.error.URLError, TimeoutError, ValueError):
         flash("DOI-palveluun ei saatu yhteyttä.", "error")
-        return redirect(url_for("add_reference"))
+        return redirect(url_for("add_reference", tag_name=tag_name))
 
-    query = urllib.parse.urlencode({k: v for k, v in meta.items() if v})
+    query_params = {k: v for k, v in meta.items() if v}
+    if tag_name:
+        query_params["tag_name"] = tag_name
+    query = urllib.parse.urlencode(query_params)
     return redirect(f"{url_for('add_reference')}?{query}")

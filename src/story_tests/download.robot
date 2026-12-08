@@ -30,10 +30,10 @@ Download Page Can Filter References By Tag
 Add Book Reference
     [Arguments]    ${key}    ${title}    ${tag}
     Go To    ${HOME_URL}/add_reference
+    Choose Reference Tag    ${tag}
     Select Options By    id=reference_type_name    label    Kirja
     Click    button >> text=Valitse
     Fill Text    id=citation_key    ${key}
-    Select Options By    id=tag_name    label    ${tag}
     Fill Text    id=author    Robert Martin
     Fill Text    id=title    ${title}
     Fill Text    id=year    2008

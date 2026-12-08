@@ -35,10 +35,10 @@ Downloaded File Contains All References With Their Types And Fields
 Add Book
     [Arguments]  ${key}  ${title}
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
     Fill Text  id=citation_key  ${key}
-    Select Options By  select#tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  ${title}
     Fill Text  id=year  2008
@@ -48,10 +48,10 @@ Add Book
 Add Article
     [Arguments]  ${key}  ${title}
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Artikkeli
     Click  button >> text=Valitse
     Fill Text  id=citation_key  ${key}
-    Select Options By  select#tag_name  label  Gradu
     Fill Text  id=author  Allan Collins
     Fill Text  id=title  ${title}
     Fill Text  id=journal  American Educator

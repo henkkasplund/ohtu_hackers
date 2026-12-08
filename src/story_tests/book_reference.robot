@@ -7,11 +7,11 @@ Test Setup       Reset Application
 *** Test Cases ***
 Book Reference Can Be Submitted
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  Martin09
-    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  Clean Code
     Fill Text  id=year  2008
@@ -31,11 +31,11 @@ Book Reference Can Be Submitted
 
 Book Reference With Blank Title Is Rejected
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  Martin09
-    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  ${SPACE}
     Fill Text  id=year  2008
@@ -46,11 +46,11 @@ Book Reference With Blank Title Is Rejected
 
 Book Reference With Zero Year Is Rejected
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  Martin09
-    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  Clean Code
     Fill Text  id=year  0000
@@ -127,10 +127,10 @@ Cancelling Book Reference Deletion Keeps Reference
 Add Book Reference
     [Arguments]  ${key}  ${title}
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Kirja
     Click  button >> text=Valitse
     Fill Text  id=citation_key  ${key}
-    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Robert Martin
     Fill Text  id=title  ${title}
     Fill Text  id=year  2008
