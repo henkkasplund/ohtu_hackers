@@ -148,6 +148,7 @@ Columns Can Be Hidden
     Go To    ${HOME_URL}/
     Get Element Count    th >> text="Otsikko"    ==    1
     Uncheck Checkbox    input[name="cols"][value="title"]
+    Get Url    *=    columns_set=1
     Get Element Count    th >> text="Otsikko"    ==    0
     Get Element Count    th >> text="Avain"    ==    1
 
@@ -156,12 +157,14 @@ Comment Column Can Be Shown
     Go To    ${HOME_URL}/
     Get Element Count    th >> text="Kommentti"    ==    0
     Check Checkbox    input[name="cols"][value="comment"]
+    Get Url    *=    columns_set=1
     Get Element Count    th >> text="Kommentti"    ==    1
 
 Column Selection Is Remembered
     Create Sample Book Citation    Knuth84    Donald Knuth    The TeXbook    1984    Addison    Gradu
     Go To    ${HOME_URL}/
     Uncheck Checkbox    input[name="cols"][value="title"]
+    Get Url    *=    columns_set=1
     Get Element Count    th >> text="Otsikko"    ==    0
     Go To    ${HOME_URL}/add_reference
     Go To    ${HOME_URL}/
@@ -174,6 +177,7 @@ Search Uses Only Visible Columns
     Click    button >> text=Hae
     Get Text    tbody    *=    Knuth84
     Uncheck Checkbox    input[name="cols"][value="title"]
+    Get Url    not contains    cols=title
     Get Text    .empty    ==    Hakuehdoilla ei löytynyt viitteitä.
 
 *** Keywords ***
