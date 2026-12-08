@@ -3,6 +3,22 @@ from sqlalchemy import text
 from config import db
 from entities.citation import Citation
 
+SORT_COLUMNS = {
+    "added": "c.id",
+    "author": "LOWER(c.author)",
+    "title": "LOWER(c.title)",
+    "year": "c.year",
+}
+
+SEARCH_FIELDS = {
+    "author": ["c.author"],
+    "title": ["c.title"],
+    "publication": ["c.publisher", "c.journal", "c.booktitle", "c.url"],
+    "type": ["rt.display_name"],
+    "tag": ["c.tag"],
+    "comment": ["c.comment"],
+}
+
 
 def set_done(todo_id):
     sql = text("UPDATE todos SET done = TRUE WHERE id = :id")
@@ -368,25 +384,43 @@ def get_all_tags():
     return db.session.execute(sql).fetchall()
 
 
-def search_citations(author=None, year=None, page=1, page_size=None, tag=None):
+def _build_filters(filters):
     conditions = []
     params = {}
 
-    if author:
-        conditions.append("LOWER(c.author) LIKE :author")
-        params["author"] = f"%{author.strip().lower()}%"
+    query = filters.get("query")
+    if query:
+        fields = ["c.citation_key"]
+        for column in filters.get("columns", []):
+            fields.extend(SEARCH_FIELDS.get(column, []))
+        likes = [f"LOWER({field}) LIKE :query" for field in fields]
+        conditions.append("(" + " OR ".join(likes) + ")")
+        params["query"] = f"%{query.strip().lower()}%"
 
-    if year is not None:
-        conditions.append("CAST(c.year AS TEXT) LIKE :year")
-        params["year"] = f"{year}%"
+    year_from = filters.get("year_from")
+    if year_from is not None:
+        conditions.append("c.year >= :year_from")
+        params["year_from"] = year_from
 
+    year_to = filters.get("year_to")
+    if year_to is not None:
+        conditions.append("c.year <= :year_to")
+        params["year_to"] = year_to
+
+    tag = filters.get("tag")
     if tag:
         conditions.append("c.tag = :tag")
         params["tag"] = tag
 
-    where_clause = ""
-    if conditions:
-        where_clause = "WHERE " + " AND ".join(conditions)
+    where_clause = "WHERE " + " AND ".join(conditions) if conditions else ""
+    return where_clause, params
+
+
+def search_citations(filters=None, sort="added", order="desc", page=1, page_size=None):
+    where_clause, params = _build_filters(filters or {})
+    column = SORT_COLUMNS.get(sort, SORT_COLUMNS["added"])
+    direction = "ASC" if order == "asc" else "DESC"
+    order_by = f"{column} {direction}, c.id DESC"
 
     pagination_clause = ""
     if page_size is not None:
@@ -401,7 +435,7 @@ def search_citations(author=None, year=None, page=1, page_size=None, tag=None):
         FROM citations c
         JOIN reference_types rt ON c.reference_type_name = rt.name
         {where_clause}
-        ORDER BY c.id DESC
+        ORDER BY {order_by}
         {pagination_clause}
     """)
 
@@ -463,25 +497,8 @@ def get_citations_by_tag(tag_name):
     ]
 
 
-def count_citations(author=None, year=None, tag=None):
-    conditions = []
-    params = {}
-
-    if author:
-        conditions.append("LOWER(c.author) LIKE :author")
-        params["author"] = f"%{author.strip().lower()}%"
-
-    if year is not None:
-        conditions.append("CAST(c.year AS TEXT) LIKE :year")
-        params["year"] = f"{year}%"
-
-    if tag:
-        conditions.append("c.tag = :tag")
-        params["tag"] = tag
-
-    where_clause = ""
-    if conditions:
-        where_clause = "WHERE " + " AND ".join(conditions)
+def count_citations(filters=None):
+    where_clause, params = _build_filters(filters or {})
 
     sql = text(f"""
         SELECT COUNT(*)

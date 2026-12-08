@@ -16,12 +16,13 @@ from repositories.citation_repository import (
     update_article,
     update_book,
     update_inproceedings,
+    count_citations,
 )
 
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 
 
-class TestSearchCitations(unittest.TestCase):
+class CitationDatabaseTestCase(unittest.TestCase):
     def setUp(self):
         self.app_context = app.app_context()
         self.app_context.push()
@@ -87,16 +88,16 @@ class TestSearchCitations(unittest.TestCase):
         db.engine.dispose()
         self.app_context.pop()
 
+
+class TestSearchCitations(CitationDatabaseTestCase):
     def test_search_by_author_case_insensitive_partial_match(self):
-        results = search_citations(author="roope")
+        results = search_citations({"query": "roope", "columns": ["author"]})
         keys = [ref.citation_key for ref in results]
         self.assertEqual(keys, ["Jesse08"])
-        self.assertNotIn("Kalle18", keys)
-        self.assertNotIn("Markku97", keys)
         self.assertTrue(all(isinstance(ref, Citation) for ref in results))
 
-    def test_search_by_year(self):
-        results = search_citations(year=2008)
+    def test_search_by_single_year_range(self):
+        results = search_citations({"year_from": 2008, "year_to": 2008})
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].citation_key, "Jesse08")
         self.assertEqual(results[0].tag, "Gradu")
@@ -104,25 +105,28 @@ class TestSearchCitations(unittest.TestCase):
         self.assertEqual(results[0].reference_type_display_name, "Kirja")
         self.assertEqual(results[0].comment, "Testikommentti")
 
-    def test_search_by_year_prefix(self):
-        results = search_citations(year="20")
-        self.assertEqual(
-            [ref.citation_key for ref in results],
-            ["Kalle18", "Jesse08"],
+    def test_search_by_year_from_only(self):
+        results = search_citations({"year_from": 2000})
+        self.assertEqual([ref.citation_key for ref in results], ["Kalle18", "Jesse08"])
+
+    def test_search_by_year_to_only(self):
+        results = search_citations({"year_to": 2000})
+        self.assertEqual([ref.citation_key for ref in results], ["Markku97"])
+
+    def test_search_by_year_range(self):
+        results = search_citations({"year_from": 1990, "year_to": 2010})
+        self.assertEqual([ref.citation_key for ref in results], ["Markku97", "Jesse08"])
+
+    def test_search_by_query_and_year_range(self):
+        columns = ["author"]
+        results = search_citations(
+            {"query": "Hessu", "columns": columns, "year_from": 2018, "year_to": 2018}
         )
+        self.assertEqual([ref.citation_key for ref in results], ["Kalle18"])
 
-    def test_search_by_author_and_year(self):
-        results = search_citations(author="Hessu", year=2018)
-        self.assertEqual(len(results), 1)
-        self.assertEqual(results[0].tag, "Gradu")
-        self.assertEqual(results[0].author, "Hessu Tassu")
-        self.assertEqual(results[0].citation_key, "Kalle18")
-
-        no_match = search_citations(author="Hessu", year=2008)
-        self.assertEqual(no_match, [])
-
-        empty = search_citations(author="Väinö", year=2018)
-        self.assertEqual(empty, [])
+        self.assertEqual(
+            search_citations({"query": "Hessu", "columns": columns, "year_to": 2010}), []
+        )
 
     def test_search_with_no_filters_returns_all(self):
         results = search_citations()
@@ -194,7 +198,9 @@ class TestSearchCitations(unittest.TestCase):
                 self.assertEqual(
                     next(
                         reference
-                        for reference in search_citations(author=citation.author)
+                        for reference in search_citations(
+                            {"query": citation.author, "columns": ["author"]}
+                        )
                         if reference.citation_key == citation.citation_key
                     ).comment,
                     citation.comment,
@@ -228,4 +234,60 @@ class TestSearchCitations(unittest.TestCase):
     def test_search_by_tag_returns_empty_list_for_unknown_tag(self):
         results = get_citations_by_tag("Unknown")
 
+        self.assertEqual(results, [])
+
+
+class TestSortCitations(CitationDatabaseTestCase):
+    def test_default_order_is_newest_first(self):
+        ids = [ref.citation_id for ref in search_citations()]
+        self.assertEqual(ids, sorted(ids, reverse=True))
+
+    def test_added_ascending_is_oldest_first(self):
+        ids = [ref.citation_id for ref in search_citations(sort="added", order="asc")]
+        self.assertEqual(ids, sorted(ids))
+
+    def test_unknown_sort_falls_back_to_added(self):
+        ids = [ref.citation_id for ref in search_citations(sort="DROP TABLE")]
+        self.assertEqual(ids, sorted(ids, reverse=True))
+
+    def test_sort_by_author_ascending(self):
+        authors = [ref.author.lower() for ref in search_citations(sort="author", order="asc")]
+        self.assertEqual(authors, sorted(authors))
+
+    def test_sort_by_title_descending(self):
+        titles = [ref.title.lower() for ref in search_citations(sort="title", order="desc")]
+        self.assertEqual(titles, sorted(titles, reverse=True))
+
+
+class TestVisibleColumnSearch(CitationDatabaseTestCase):
+    def test_visible_title_is_searched(self):
+        results = search_citations({"query": "saunat", "columns": ["title"]})
+        self.assertEqual([ref.citation_key for ref in results], ["Jesse08"])
+
+    def test_hidden_column_is_not_searched(self):
+        results = search_citations({"query": "saunat", "columns": ["author"]})
+        self.assertEqual(results, [])
+
+    def test_key_is_always_searched(self):
+        results = search_citations({"query": "kalle", "columns": []})
+        self.assertEqual([ref.citation_key for ref in results], ["Kalle18"])
+
+    def test_publication_searches_publisher(self):
+        results = search_citations({"query": "otava", "columns": ["publication"]})
+        self.assertEqual([ref.citation_key for ref in results], ["Jesse08"])
+
+    def test_type_searches_display_name_and_count_matches(self):
+        filters = {"query": "kirja", "columns": ["type"]}
+        self.assertEqual(len(search_citations(filters)), 3)
+        self.assertEqual(count_citations(filters), 3)
+
+    def test_comment_is_searched_only_when_visible(self):
+        hidden = search_citations({"query": "testikommentti", "columns": ["author", "title"]})
+        self.assertEqual(hidden, [])
+
+        visible = search_citations({"query": "testikommentti", "columns": ["comment"]})
+        self.assertEqual([ref.citation_key for ref in visible], ["Jesse08"])
+
+    def test_unknown_column_is_ignored(self):
+        results = search_citations({"query": "roope", "columns": ["DROP TABLE"]})
         self.assertEqual(results, [])

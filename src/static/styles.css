@@ -165,6 +165,33 @@ textarea:focus {
   margin: 0;
 }
 
+.toolbar-end {
+  margin-left: auto;
+}
+
+.search-form input[type="search"] {
+  width: 16rem;
+}
+
+.search-form input[type="number"] {
+  width: 6rem;
+}
+
+.column-picker {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: none;
+  padding: 0.75rem 0 0;
+  margin: 0.25rem 0 0;
+}
+
+.column-picker legend {
+  float: left;
+  margin-right: 0.25rem;
+}
+
 table {
   width: 100%;
   margin: 1rem 0;
@@ -236,15 +263,14 @@ td a:hover {
   color: var(--text-muted);
 }
 
-.form-note {
-  margin: 0 0 16px;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
 .reference-form div:has(> [required]) > label::after {
   content: " *";
   color: #f87171;
+}
+
+.reference-form textarea {
+  resize: none;
+  overflow: hidden;
 }
 
 .bibtex {
@@ -311,4 +337,9 @@ td a:hover {
 .theme-toggle:focus-visible .theme-toggle-track {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.sort-direction {
+  padding: 8px 10px;
+  line-height: 1;
 }

@@ -9,31 +9,72 @@
     <div class="toolbar">
         <h1>Tallennetut viitteet</h1>
 
-        <form action="/" method="GET" class="toolbar-group">
-            <label for="author">Kirjoittaja:</label>
+        <form action="/" method="GET" class="toolbar-group search-form">
+            <label for="q">Haku:</label>
             <input
-                type="text"
-                id="author"
-                name="author"
-                value="{{ search_author or '' }}"
+                type="search"
+                id="q"
+                name="q"
+                placeholder="Näkyvät sarakkeet"
+                title="Hakee avaimesta ja näkyvistä sarakkeista"
+                value="{{ search_query or '' }}"
             />
 
-            <label for="year">Vuosi:</label>
+            <label for="year_from">Vuosi:</label>
             <input
                 type="number"
-                id="year"
-                name="year"
+                id="year_from"
+                name="year_from"
                 min="0"
                 step="1"
-                title="Syötä tarkka vuosi tai sen alku (esim. 20)"
-                value="{{ search_year or '' }}"
+                placeholder="alkaen"
+                value="{{ search_year_from or '' }}"
+            />
+            <span aria-hidden="true">–</span>
+            <input
+                type="number"
+                id="year_to"
+                name="year_to"
+                min="0"
+                step="1"
+                placeholder="asti"
+                aria-label="Vuosi asti"
+                value="{{ search_year_to or '' }}"
             />
 
             <button type="submit">Hae</button>
 
-            {% if search_author or search_year %}
+            <div class="toolbar-group toolbar-end">
+                <label for="sort">Järjestä:</label>
+                <select id="sort" name="sort" onchange="this.form.order.value = ''; this.form.submit()">
+                    <option value="added" {% if sort == "added" %}selected{% endif %}>Lisäysaika</option>
+                    <option value="author" {% if sort == "author" %}selected{% endif %}>Kirjoittaja</option>
+                    <option value="title" {% if sort == "title" %}selected{% endif %}>Otsikko</option>
+                    <option value="year" {% if sort == "year" %}selected{% endif %}>Vuosi</option>
+                </select>
+                <input type="hidden" name="order" value="{{ order }}">
+                <button type="submit" name="flip" value="1" class="sort-direction"
+                        aria-label="{{ 'Laskeva' if order == 'desc' else 'Nouseva' }} järjestys, vaihda suuntaa">
+                    {{ "▼" if order == "desc" else "▲" }}
+                </button>
+            </div>
+
+            {% if search_query or search_year_from or search_year_to %}
                 <a href="/">Tyhjennä haku</a>
             {% endif %}
+
+            <fieldset class="column-picker">
+                <legend>Sarakkeet:</legend>
+                <input type="hidden" name="columns_set" value="1">
+                {% for key, label in column_labels.items() %}
+                    <label>
+                        <input type="checkbox" name="cols" value="{{ key }}"
+                            {% if key in columns %}checked{% endif %}
+                            onchange="this.form.submit()">
+                        {{ label }}
+                    </label>
+                {% endfor %}
+            </fieldset>
         </form>
     </div>
 {% endblock %}
@@ -44,39 +85,53 @@
         <table>
             <thead>
             <tr>
-                <th>Avain</th>
-                <th>Kirjoittaja</th>
-                <th>Otsikko</th>
-                <th>Vuosi</th>
-                <th>Julkaisu</th>
-                <th>Tyyppi</th>
-                <th>Tagi</th>
+            <th>Avain</th>
+            {% for key in columns %}
+                <th>{{ column_labels[key] }}</th>
+            {% endfor %}
             </tr>
             </thead>
             <tbody>
             {% for ref in references %}
             {% set publication = ref.publisher or ref.journal or ref.booktitle or ref.url or "" %}
             <tr>
-                <td><a href="/references/{{ ref.citation_id }}">{{ ref.citation_key }}</a></td>
-                <td title="{{ ref.author }}">{{ ref.author|truncate(20) }}</td>
-                <td title="{{ ref.title }}">{{ ref.title|truncate(20) }}</td>
-                <td>{{ ref.year }}</td>
-                <td title="{{ publication }}">
-                    {% if ref.reference_type_name == "online" %}
-                        <a href="{{ ref.url }}">{{ ref.url.split("/")[2]|truncate(20) }}</a>
-                    {% else %}
-                        {{ publication|truncate(20) }}
-                    {% endif %}
+                <td>
+                    <a href="/references/{{ ref.citation_id }}">{{ ref.citation_key }}</a>
                 </td>
-                <td>{{ ref.reference_type_display_name }}</td>
-                <td>{{ ref.tag or "" }}</td>
+                {% if "author" in columns %}
+                    <td title="{{ ref.author }}">{{ ref.author|truncate(20) }}</td>
+                {% endif %}
+                {% if "title" in columns %}
+                    <td title="{{ ref.title }}">{{ ref.title|truncate(20) }}</td>
+                {% endif %}
+                {% if "year" in columns %}
+                    <td>{{ ref.year }}</td>
+                {% endif %}
+                {% if "publication" in columns %}
+                    <td title="{{ publication }}">
+                        {% if ref.reference_type_name == "online" %}
+                            <a href="{{ ref.url }}">{{ ref.url.split("/")[2]|truncate(20) }}</a>
+                        {% else %}
+                            {{ publication|truncate(20) }}
+                        {% endif %}
+                    </td>
+                {% endif %}
+                {% if "type" in columns %}
+                    <td>{{ ref.reference_type_display_name }}</td>
+                {% endif %}
+                {% if "tag" in columns %}
+                    <td>{{ ref.tag or "" }}</td>
+                {% endif %}
+                {% if "comment" in columns %}
+                    <td title="{{ ref.comment or '' }}">{{ (ref.comment or "")|truncate(30) }}</td>
+                {% endif %}
             </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 
-    {% elif search_author or search_year %}
+    {% elif search_query or search_year_from or search_year_to %}
     <p class="empty">Hakuehdoilla ei löytynyt viitteitä.</p>
     {% else %}
     <p class="empty">Ei tallennettuja viitteitä.</p>
@@ -86,18 +141,23 @@
         "index",
         page,
         page_count,
-        {"author": search_author or none, "year": search_year or none}
+        {
+            "q": search_query or none,
+            "year_from": search_year_from or none,
+            "year_to": search_year_to or none,
+            "sort": sort if sort != "added" else none,
+            "order": order if order != default_order else none
+        }
     ) }}
 
     <script>
-        const yearInput = document.getElementById("year");
-        if (yearInput) {
-            yearInput.addEventListener("keydown", (event) => {
+        document.querySelectorAll('input[type="number"]').forEach((input) => {
+            input.addEventListener("keydown", (event) => {
                 if (["-", "+", ".", "e", "E"].includes(event.key)) {
                     event.preventDefault();
                 }
             });
-        }
+        });
     </script>
 
 {% endblock %}

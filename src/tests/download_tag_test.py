@@ -61,7 +61,7 @@ class TestTagFilteredDownloads(unittest.TestCase):
         self.assertIn(b"@book{Martin09,", response.data)
         self.assertIn(b"@article{CBH91,", response.data)
         self.assertNotIn(b'aria-label="Sivutus"', response.data)
-        search.assert_called_once_with(tag=None, page=1, page_size=20)
+        search.assert_called_once_with({"tag": None}, page=1, page_size=20)
 
     def test_download_page_filters_references_by_tag(self):
         with (
@@ -86,8 +86,8 @@ class TestTagFilteredDownloads(unittest.TestCase):
         self.assertIn(
             b'href="/download/references.bib?tag=Gradu"', response.data
         )
-        count.assert_called_once_with(tag="Gradu")
-        search.assert_called_once_with(tag="Gradu", page=1, page_size=20)
+        count.assert_called_once_with({"tag": "Gradu"})
+        search.assert_called_once_with({"tag": "Gradu"}, page=1, page_size=20)
 
     def test_bibtex_download_filters_references_by_tag(self):
         with (
@@ -142,8 +142,8 @@ class TestTagFilteredDownloads(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Ei tallennettuja viitteitä.".encode(), response.data)
         self.assertNotIn(b'aria-label="Sivutus"', response.data)
-        count.assert_called_once_with(tag="Unknown")
-        search.assert_called_once_with(tag="Unknown", page=1, page_size=20)
+        count.assert_called_once_with({"tag": "Unknown"})
+        search.assert_called_once_with({"tag": "Unknown"}, page=1, page_size=20)
 
     def test_bibtex_download_with_no_matching_tag_returns_empty_file(self):
         with (

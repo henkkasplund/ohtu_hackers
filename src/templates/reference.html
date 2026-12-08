@@ -4,66 +4,73 @@
     Viitteen tiedot
 {% endblock %}
 
-{% block body %}
-    <h1>Viitteen tiedot</h1>
+{% block toolbar %}
+    <div class="toolbar">
+        <h1>Viitteen tiedot</h1>
 
-    <table border="1" cellpadding="8" style="border-collapse: collapse;">
-        <thead>
-            <tr>
-                <th>Avain</th>
-                <th>Kirjoittaja</th>
-                <th>Otsikko</th>
-                <th>Vuosi</th>
-                {% if reference.reference_type_name == "book" %}
-                    <th>Kustantaja</th>
-                {% elif reference.reference_type_name == "article" %}
-                    <th>Lehti</th>
-                    <th>Vuosikerta</th>
-                    <th>Sivut</th>
-                {% elif reference.reference_type_name == "inproceedings" %}
-                    <th>Konferenssijulkaisu</th>
-                {% elif reference.reference_type_name == "online" %}
-                    <th>URL</th>
-                    <th>Viitattu</th>
-                {% endif %}
-                <th>Tyyppi</th>
-                <th>Tagi</th>
-                <th>Kommentti</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{{ reference.citation_key }}</td>
-                <td>{{ reference.author }}</td>
-                <td>{{ reference.title }}</td>
-                <td>{{ reference.year }}</td>
-                {% if reference.reference_type_name == "book" %}
-                    <td>{{ reference.publisher }}</td>
-                {% elif reference.reference_type_name == "article" %}
-                    <td>{{ reference.journal }}</td>
-                    <td>{{ reference.volume or "" }}</td>
-                    <td>{{ reference.pages or "" }}</td>
-                {% elif reference.reference_type_name == "inproceedings" %}
-                    <td>{{ reference.booktitle }}</td>
-                {% elif reference.reference_type_name == "online" %}
-                    <td><a href="{{ reference.url }}">{{ reference.url }}</a></td>
-                    <td>{{ reference.urldate }}</td>
-                {% endif %}
-                <td>{{ reference.reference_type_display_name }}</td>
-                <td>{{ reference.tag or "" }}</td>
-                <td class="comment-cell">{{ reference.comment or "" }}</td>
-            </tr>
-        </tbody>
-    </table>
-    <div style="display: flex; gap: 8px;">
-        <form action="/references/{{ reference.citation_id }}/edit_reference" method="get">
-            <button type="submit">Muokkaa</button>
-        </form>
-        <form action="/references/{{ reference.citation_id }}/delete" method="get">
-            <button type="submit" class="btn-danger">Poista</button>
-        </form>
+        <div class="toolbar-group toolbar-end">
+            <form action="/references/{{ reference.citation_id }}/edit_reference" method="get">
+                <button type="submit">Muokkaa</button>
+            </form>
+            <form action="/references/{{ reference.citation_id }}/delete" method="get">
+                <button type="submit" class="btn-danger">Poista</button>
+            </form>
+        </div>
     </div>
+{% endblock %}
+
+{% block body %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Avain</th>
+                    <th>Kirjoittaja</th>
+                    <th>Otsikko</th>
+                    <th>Vuosi</th>
+                    {% if reference.reference_type_name == "book" %}
+                        <th>Kustantaja</th>
+                    {% elif reference.reference_type_name == "article" %}
+                        <th>Lehti</th>
+                        <th>Vuosikerta</th>
+                        <th>Sivut</th>
+                    {% elif reference.reference_type_name == "inproceedings" %}
+                        <th>Konferenssijulkaisu</th>
+                    {% elif reference.reference_type_name == "online" %}
+                        <th>URL</th>
+                        <th>Viitattu</th>
+                    {% endif %}
+                    <th>Tyyppi</th>
+                    <th>Tagi</th>
+                    <th>Kommentti</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ reference.citation_key }}</td>
+                    <td>{{ reference.author }}</td>
+                    <td>{{ reference.title }}</td>
+                    <td>{{ reference.year }}</td>
+                    {% if reference.reference_type_name == "book" %}
+                        <td>{{ reference.publisher }}</td>
+                    {% elif reference.reference_type_name == "article" %}
+                        <td>{{ reference.journal }}</td>
+                        <td>{{ reference.volume or "" }}</td>
+                        <td>{{ reference.pages or "" }}</td>
+                    {% elif reference.reference_type_name == "inproceedings" %}
+                        <td>{{ reference.booktitle }}</td>
+                    {% elif reference.reference_type_name == "online" %}
+                        <td><a href="{{ reference.url }}">{{ reference.url }}</a></td>
+                        <td>{{ reference.urldate }}</td>
+                    {% endif %}
+                    <td>{{ reference.reference_type_display_name }}</td>
+                    <td>{{ reference.tag or "" }}</td>
+                    <td class="comment-cell">{{ reference.comment or "" }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
     <h2>BibTeX</h2>
     <pre>{{ bibtex }}</pre>
-
 {% endblock %}

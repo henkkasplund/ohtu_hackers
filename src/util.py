@@ -6,6 +6,18 @@ from entities.citation import Citation
 from repositories import citation_repository
 
 
+COLUMN_LABELS = {
+    "author": "Kirjoittaja",
+    "title": "Otsikko",
+    "year": "Vuosi",
+    "publication": "Julkaisu",
+    "type": "Tyyppi",
+    "tag": "Tagi",
+    "comment": "Kommentti",
+}
+DEFAULT_COLUMNS = ["author", "title", "year", "publication", "type", "tag"]
+
+
 class UserInputError(Exception):
     pass
 
@@ -254,3 +266,32 @@ def safe_next_path(path):
     if path and path.startswith("/") and not path.startswith("//") and "\\" not in path:
         return path
     return "/"
+
+
+def sort_order(sort, order, flip):
+    if order not in ("asc", "desc"):
+        order = "desc" if sort == "added" else "asc"
+    if flip:
+        order = "asc" if order == "desc" else "desc"
+    return order
+
+
+def get_columns(selected):
+    columns = [column for column in COLUMN_LABELS if column in selected]
+    return columns if columns else list(DEFAULT_COLUMNS)
+
+
+def choose_columns(submitted, cookie_value):
+    if submitted is not None:
+        return get_columns(submitted)
+    return get_columns((cookie_value or "").split(","))
+
+def parse_year(value):
+    value = (value or "").strip()
+    return int(value) if value.isdigit() else None
+
+
+def year_range(year_from, year_to):
+    if year_from is not None and year_to is not None and year_from > year_to:
+        return year_to, year_from
+    return year_from, year_to
