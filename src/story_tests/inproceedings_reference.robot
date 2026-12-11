@@ -58,11 +58,11 @@ Inproceedings Reference With Existing Key Is Rejected
 Add Inproceedings Reference
     [Arguments]  ${booktitle}=SIGCSE '11: Proceedings of the 42nd SIGCSE technical symposium on Computer science education  ${year}=2011
     Go To  ${HOME_URL}/add_reference
+    Choose Reference Tag  Gradu
     Select Options By  id=reference_type_name  label  Konferenssiviite
     Click  button >> text=Valitse
 
     Fill Text  id=citation_key  VPL11
-    Select Options By  id=tag_name  label  Gradu
     Fill Text  id=author  Vihavainen, Arto and Paksula, Matti and Luukkainen, Matti
     Fill Text  id=title  Extreme Apprenticeship Method in Teaching Programming for Beginners.
     Fill Text  id=year  ${year}

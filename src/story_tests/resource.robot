@@ -30,3 +30,8 @@ Add Tag
     Go To    ${HOME_URL}/tags
     Fill Text    input#new_tag_name    ${tag_name}
     Click  form[action="/add_tag"] button[type="submit"]
+
+Choose Reference Tag
+    [Arguments]    ${tag_name}
+    Select Options By    id=tag_name    label    ${tag_name}
+    Click    button >> text=Jatka

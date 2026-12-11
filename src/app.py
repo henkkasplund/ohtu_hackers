@@ -120,10 +120,14 @@ def add_reference():
 
     tags = citation_repository.get_all_tags()
     reference_types = citation_repository.get_reference_types()
+    selected_tag = request.args.get("tag_name")
+    if selected_tag not in {tag.name for tag in tags}:
+        selected_tag = None
     selected_type = request.args.get("reference_type_name")
     return render_template(
         "add_reference.html",
         reference_types=reference_types,
+        selected_tag=selected_tag,
         selected_type=selected_type,
         tags=tags,
     )

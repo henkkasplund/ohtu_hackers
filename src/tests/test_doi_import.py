@@ -153,11 +153,15 @@ def test_import_doi_success_redirects_with_query():
         }
     }
     with patch("urllib.request.urlopen", return_value=_mock_urlopen_payload(payload)):
-        resp = test_client.post("/import_doi", data={"doi": "https://doi.org/10.1000/linux"})
+        resp = test_client.post(
+            "/import_doi",
+            data={"doi": "https://doi.org/10.1000/linux", "tag_name": "Gradu"},
+        )
 
     assert resp.status_code == 302
     assert "/add_reference?" in resp.headers["Location"]
     assert "title=Sample+Title" in resp.headers["Location"]
+    assert "tag_name=Gradu" in resp.headers["Location"]
 
 
 def test_import_doi_http_404_and_other_http_error():
