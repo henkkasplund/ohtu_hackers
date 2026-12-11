@@ -23,11 +23,9 @@
             </form>
         {% endif %}
 
-        {% if tags %}
+        {% if selected_tag %}
             <form action="/import_doi" method="POST" class="toolbar-group">
-                {% if selected_tag %}
-                    <input type="hidden" name="tag_name" value="{{ selected_tag }}">
-                {% endif %}
+                <input type="hidden" name="tag_name" value="{{ selected_tag }}">
                 <label for="doi">Hae DOI:lla:</label>
                 <input type="text" id="doi" name="doi" placeholder="10.1145/3630050.3630182" value="{{ request.args.get('doi', '') }}" required>
                 <button type="submit" class="btn">Hae</button>
