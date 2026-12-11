@@ -20,6 +20,27 @@ SEARCH_FIELDS = {
 }
 
 
+def _citation_from_row(row):
+    return Citation(
+        citation_id=row.id,
+        citation_key=row.citation_key,
+        tag=row.tag,
+        author=row.author,
+        title=row.title,
+        year=row.year,
+        publisher=row.publisher,
+        booktitle=row.booktitle,
+        journal=row.journal,
+        volume=row.volume,
+        pages=row.pages,
+        url=row.url,
+        urldate=row.urldate,
+        reference_type_name=row.reference_type_name,
+        reference_type_display_name=row.display_name,
+        comment=row.comment,
+    )
+
+
 def get_reference_types():
     result = db.session.execute(
         text("SELECT id, name, display_name FROM reference_types")
@@ -38,138 +59,45 @@ def get_all_citations():
         """)
     )
     citations = result.fetchall()
-    return [
-        Citation(
-            citation_id=row.id,
-            citation_key=row.citation_key,
-            tag=row.tag,
-            author=row.author,
-            title=row.title,
-            year=row.year,
-            publisher=row.publisher,
-            booktitle=row.booktitle,
-            journal=row.journal,
-            volume=row.volume,
-            pages=row.pages,
-            url=row.url,
-            urldate=row.urldate,
-            reference_type_name=row.reference_type_name,
-            reference_type_display_name=row.display_name,
-            comment=row.comment,
-        )
-        for row in citations
-    ]
+    return [_citation_from_row(row) for row in citations]
 
 
-def save_book(book):
+def _citation_params(citation):
+    return {
+        "citation_key": citation.citation_key,
+        "tag": citation.tag,
+        "author": citation.author,
+        "title": citation.title,
+        "year": int(citation.year),
+        "publisher": citation.publisher,
+        "booktitle": citation.booktitle,
+        "journal": citation.journal,
+        "volume": citation.volume,
+        "pages": citation.pages,
+        "url": citation.url,
+        "urldate": citation.urldate,
+        "reference_type_name": citation.reference_type_name,
+        "comment": citation.comment,
+    }
+
+
+def save_citation(citation):
     sql = text("""
         INSERT INTO citations (
-            citation_key, tag, author, title, year, publisher,
-            reference_type_name, comment
+            citation_key, tag, author, title, year, publisher, booktitle,
+            journal, volume, pages, url, urldate, reference_type_name, comment
         )
         VALUES (
-            :citation_key, :tag, :author, :title, :year, :publisher,
+            :citation_key, :tag, :author, :title, :year, :publisher, :booktitle,
+            :journal, :volume, :pages, :url, :urldate,
             :reference_type_name, :comment
         )
     """)
-    db.session.execute(
-        sql,
-        {
-            "citation_key": book.citation_key,
-            "tag": book.tag,
-            "author": book.author,
-            "title": book.title,
-            "year": int(book.year),
-            "publisher": book.publisher,
-            "reference_type_name": book.reference_type_name,
-            "comment": book.comment,
-        },
-    )
+    db.session.execute(sql, _citation_params(citation))
     db.session.commit()
 
 
-def save_article(article):
-    sql = text("""
-        INSERT INTO citations (
-            citation_key, tag, author, title, year,
-            journal, volume, pages, reference_type_name, comment
-        )
-        VALUES (
-            :citation_key, :tag, :author, :title, :year,
-            :journal, :volume, :pages, :reference_type_name, :comment
-        )
-    """)
-    db.session.execute(
-        sql,
-        {
-            "citation_key": article.citation_key,
-            "tag": article.tag,
-            "author": article.author,
-            "title": article.title,
-            "year": int(article.year),
-            "journal": article.journal,
-            "volume": article.volume,
-            "pages": article.pages,
-            "reference_type_name": article.reference_type_name,
-            "comment": article.comment,
-        },
-    )
-    db.session.commit()
-
-
-def save_inproceedings(inproceedings):
-    sql = text("""
-        INSERT INTO citations (
-            citation_key, tag, author, title, year,
-            booktitle, reference_type_name, comment
-        )
-        VALUES (
-            :citation_key, :tag, :author, :title, :year,
-            :booktitle, :reference_type_name, :comment
-        )
-    """)
-    db.session.execute(
-        sql,
-        {
-            "citation_key": inproceedings.citation_key,
-            "tag": inproceedings.tag,
-            "author": inproceedings.author,
-            "title": inproceedings.title,
-            "year": int(inproceedings.year),
-            "booktitle": inproceedings.booktitle,
-            "reference_type_name": inproceedings.reference_type_name,
-            "comment": inproceedings.comment,
-        },
-    )
-    db.session.commit()
-
-
-def save_online(online):
-    sql = text("""
-        INSERT INTO citations (
-            citation_key, tag, author, title, year, url, urldate,
-            reference_type_name, comment
-        )
-        VALUES (
-            :citation_key, :tag, :author, :title, :year, :url, :urldate,
-            :reference_type_name, :comment
-        )
-    """)
-    db.session.execute(
-        sql,
-        {
-            "citation_key": online.citation_key,
-            "tag": online.tag,
-            "author": online.author,
-            "title": online.title,
-            "year": int(online.year),
-            "url": online.url,
-            "urldate": online.urldate,
-            "reference_type_name": online.reference_type_name,
-            "comment": online.comment,
-        },
-    )
-    db.session.commit()
+save_book = save_article = save_inproceedings = save_online = save_citation
 
 
 def citation_key_exists(citation_key):
@@ -224,7 +152,7 @@ def get_citation_by_id(citation_id):
     )
 
 
-def update_book(citation_id, book):
+def update_citation(citation_id, citation):
     sql = text("""
         UPDATE citations
         SET citation_key = :citation_key,
@@ -233,121 +161,23 @@ def update_book(citation_id, book):
             title = :title,
             year = :year,
             publisher = :publisher,
-            reference_type_name = :reference_type_name,
-            comment = :comment
-        WHERE id = :citation_id
-    """)
-    db.session.execute(
-        sql,
-        {
-            "citation_id": citation_id,
-            "citation_key": book.citation_key,
-            "tag": book.tag,
-            "author": book.author,
-            "title": book.title,
-            "year": int(book.year),
-            "publisher": book.publisher,
-            "reference_type_name": book.reference_type_name,
-            "comment": book.comment,
-        },
-    )
-    db.session.commit()
-
-
-def update_article(citation_id, article):
-    sql = text("""
-        UPDATE citations
-        SET citation_key = :citation_key,
-            tag = :tag,
-            author = :author,
-            title = :title,
-            year = :year,
+            booktitle = :booktitle,
             journal = :journal,
             volume = :volume,
             pages = :pages,
-            reference_type_name = :reference_type_name,
-            comment = :comment
-        WHERE id = :citation_id
-    """)
-    db.session.execute(
-        sql,
-        {
-            "citation_id": citation_id,
-            "citation_key": article.citation_key,
-            "tag": article.tag,
-            "author": article.author,
-            "title": article.title,
-            "year": int(article.year),
-            "journal": article.journal,
-            "volume": article.volume,
-            "pages": article.pages,
-            "reference_type_name": article.reference_type_name,
-            "comment": article.comment,
-        },
-    )
-    db.session.commit()
-
-
-def update_inproceedings(citation_id, inproceedings):
-    sql = text("""
-        UPDATE citations
-        SET citation_key = :citation_key,
-            tag = :tag,
-            author = :author,
-            title = :title,
-            year = :year,
-            booktitle = :booktitle,
-            reference_type_name = :reference_type_name,
-            comment = :comment
-        WHERE id = :citation_id
-    """)
-    db.session.execute(
-        sql,
-        {
-            "citation_id": citation_id,
-            "citation_key": inproceedings.citation_key,
-            "tag": inproceedings.tag,
-            "author": inproceedings.author,
-            "title": inproceedings.title,
-            "year": int(inproceedings.year),
-            "booktitle": inproceedings.booktitle,
-            "reference_type_name": inproceedings.reference_type_name,
-            "comment": inproceedings.comment,
-        },
-    )
-    db.session.commit()
-
-
-def update_online(citation_id, online):
-    sql = text("""
-        UPDATE citations
-        SET citation_key = :citation_key,
-            tag = :tag,
-            author = :author,
-            title = :title,
-            year = :year,
             url = :url,
             urldate = :urldate,
             reference_type_name = :reference_type_name,
             comment = :comment
         WHERE id = :citation_id
     """)
-    db.session.execute(
-        sql,
-        {
-            "citation_id": citation_id,
-            "citation_key": online.citation_key,
-            "tag": online.tag,
-            "author": online.author,
-            "title": online.title,
-            "year": int(online.year),
-            "url": online.url,
-            "urldate": online.urldate,
-            "reference_type_name": online.reference_type_name,
-            "comment": online.comment,
-        },
-    )
+    params = _citation_params(citation)
+    params["citation_id"] = citation_id
+    db.session.execute(sql, params)
     db.session.commit()
+
+
+update_book = update_article = update_inproceedings = update_online = update_citation
 
 
 def delete_citation(citation_id):
@@ -428,27 +258,7 @@ def search_citations(filters=None, sort="added", order="desc", page=1, page_size
     """)
 
     citations = db.session.execute(sql, params).fetchall()
-    return [
-        Citation(
-            citation_id=row.id,
-            citation_key=row.citation_key,
-            tag=row.tag,
-            author=row.author,
-            title=row.title,
-            year=row.year,
-            publisher=row.publisher,
-            booktitle=row.booktitle,
-            journal=row.journal,
-            volume=row.volume,
-            pages=row.pages,
-            url=row.url,
-            urldate=row.urldate,
-            reference_type_name=row.reference_type_name,
-            reference_type_display_name=row.display_name,
-            comment=row.comment,
-        )
-        for row in citations
-    ]
+    return [_citation_from_row(row) for row in citations]
 
 
 def get_citations_by_tag(tag_name):
@@ -462,27 +272,7 @@ def get_citations_by_tag(tag_name):
         ORDER BY c.id DESC
     """)
     citations = db.session.execute(sql, {"tag_name": tag_name}).fetchall()
-    return [
-        Citation(
-            citation_id=row.id,
-            citation_key=row.citation_key,
-            tag=row.tag,
-            author=row.author,
-            title=row.title,
-            year=row.year,
-            publisher=row.publisher,
-            booktitle=row.booktitle,
-            journal=row.journal,
-            volume=row.volume,
-            pages=row.pages,
-            url=row.url,
-            urldate=row.urldate,
-            reference_type_name=row.reference_type_name,
-            reference_type_display_name=row.display_name,
-            comment=row.comment,
-        )
-        for row in citations
-    ]
+    return [_citation_from_row(row) for row in citations]
 
 
 def count_citations(filters=None):

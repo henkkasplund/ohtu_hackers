@@ -104,7 +104,7 @@ class TestTagFilteredDownloads(unittest.TestCase):
         self.assertIn(b"@book{Martin09,", response.data)
         self.assertNotIn(b"@article{CBH91,", response.data)
         get_by_tag.assert_called_once_with("Gradu")
-        get_all.assert_called_once_with()
+        get_all.assert_not_called()
 
     def test_bibtex_download_without_tag_returns_all_references(self):
         with (
@@ -119,7 +119,7 @@ class TestTagFilteredDownloads(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"@book{Martin09,", response.data)
         self.assertIn(b"@article{CBH91,", response.data)
-        self.assertEqual(get_all.call_count, 2)
+        get_all.assert_called_once_with()
         get_by_tag.assert_not_called()
 
     def test_download_page_with_no_matching_tag_says_no_references(self):

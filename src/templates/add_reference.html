@@ -10,9 +10,9 @@
 
         {% if tags %}
             <form action="/add_reference" method="GET" class="toolbar-group">
-                <label for="tag_name">Tagi:</label>
+                <label for="tag_name">Tägi:</label>
                 <select id="tag_name" name="tag_name" required>
-                    <option value="" disabled {% if not selected_tag %}selected{% endif %}>Valitse tagi...</option>
+                    <option value="" disabled {% if not selected_tag %}selected{% endif %}>Valitse tägi...</option>
                     {% for tag in tags %}
                         <option value="{{ tag.name }}" {% if selected_tag == tag.name %}selected{% endif %}>
                             {{ tag.name }}
@@ -52,9 +52,9 @@
 
 {% block body %}
     {% if not tags %}
-      <p class="empty">Lisää ensin vähintään yksi tagi <a href="/tags">tägien hallinnassa</a>.</p>
+      <p class="empty">Lisää ensin vähintään yksi tägi <a href="/tags">tägien hallinnassa</a>.</p>
     {% elif not selected_tag %}
-      <p class="empty">Valitse ensin tagi.</p>
+      <p class="empty">Valitse ensin tägi.</p>
     {% elif selected_type in ("book", "article", "inproceedings", "online") %}
       <form action="/add_reference" method="POST" class="reference-form">
         <input type="hidden" name="reference_type_name" value="{{ selected_type }}">

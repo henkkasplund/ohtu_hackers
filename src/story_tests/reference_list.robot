@@ -13,7 +13,7 @@ Reference List Shows Key Columns
     Get Text  thead  *=  Vuosi
     Get Text  thead  *=  Julkaisu
     Get Text  thead  *=  Tyyppi
-    Get Text  thead  *=  Tagi
+    Get Text  thead  *=  Tägi
 
 Publication Column Shows Publisher Of Book
     Add Book  Martin09  Clean Code
