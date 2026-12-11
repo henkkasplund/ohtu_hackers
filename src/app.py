@@ -305,11 +305,6 @@ def toggle_theme():
     return response
 
 
-@app.route("/new_todo")
-def new():
-    return render_template("new_todo.html")
-
-
 # testausta varten oleva reitti
 if test_env:
 

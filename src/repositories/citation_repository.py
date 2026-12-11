@@ -20,18 +20,6 @@ SEARCH_FIELDS = {
 }
 
 
-def set_done(todo_id):
-    sql = text("UPDATE todos SET done = TRUE WHERE id = :id")
-    db.session.execute(sql, {"id": todo_id})
-    db.session.commit()
-
-
-def create_todo(content):
-    sql = text("INSERT INTO todos (content) VALUES (:content)")
-    db.session.execute(sql, {"content": content})
-    db.session.commit()
-
-
 def get_reference_types():
     result = db.session.execute(
         text("SELECT id, name, display_name FROM reference_types")
