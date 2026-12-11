@@ -14,6 +14,8 @@ app.register_blueprint(doi_bp)
 
 PAGE_SIZE = 20
 
+CITATION_TYPE_NAMES = {"book", "article", "inproceedings", "online"}
+
 
 def _save_columns(response, columns):
     if request.args.get("columns_set"):
@@ -22,6 +24,26 @@ def _save_columns(response, columns):
             max_age=60 * 60 * 24 * 365, samesite="Lax",
         )
     return response
+
+
+def _save_citation(reference_type_name, form_data):
+    if reference_type_name not in CITATION_TYPE_NAMES:
+        raise util.UserInputError("Tuntematon viitetyyppi!")
+    creator = getattr(util, f"create_{reference_type_name}_citation")
+    saver = getattr(citation_repository, f"save_{reference_type_name}")
+    citation = creator(form_data)
+    util.validate_reference(citation)
+    saver(citation)
+
+
+def _update_citation(citation_id, reference_type_name, form_data):
+    if reference_type_name not in CITATION_TYPE_NAMES:
+        raise util.UserInputError("Tuntematon viitetyyppi!")
+    creator = getattr(util, f"create_{reference_type_name}_citation")
+    updater = getattr(citation_repository, f"update_{reference_type_name}")
+    citation = creator(form_data)
+    util.validate_reference(citation, exclude_citation_id=citation_id)
+    updater(citation_id, citation)
 
 
 @app.route("/")
@@ -95,24 +117,7 @@ def add_reference():
         reference_type_name = request.form.get("reference_type_name")
 
         try:
-            if reference_type_name == "book":
-                book = util.create_book_citation(request.form)
-                util.validate_reference(book)
-                citation_repository.save_book(book)
-            elif reference_type_name == "article":
-                article = util.create_article_citation(request.form)
-                util.validate_reference(article)
-                citation_repository.save_article(article)
-            elif reference_type_name == "inproceedings":
-                inproceedings = util.create_inproceedings_citation(request.form)
-                util.validate_reference(inproceedings)
-                citation_repository.save_inproceedings(inproceedings)
-            elif reference_type_name == "online":
-                online = util.create_online_citation(request.form)
-                util.validate_reference(online)
-                citation_repository.save_online(online)
-            else:
-                raise util.UserInputError("Tuntematon viitetyyppi!")
+            _save_citation(reference_type_name, request.form)
         except util.UserInputError as error:
             return str(error), 400
 
@@ -146,30 +151,7 @@ def edit_existing_reference(citation_id):
         reference_type_name = request.form.get("reference_type_name")
 
         try:
-            if reference_type_name == "book":
-                book = util.create_book_citation(request.form)
-                util.validate_reference(book, exclude_citation_id=citation_id)
-                citation_repository.update_book(citation_id, book)
-            elif reference_type_name == "article":
-                article = util.create_article_citation(request.form)
-                util.validate_reference(
-                    article, exclude_citation_id=citation_id
-                )
-                citation_repository.update_article(citation_id, article)
-            elif reference_type_name == "inproceedings":
-                inproceedings = util.create_inproceedings_citation(request.form)
-                util.validate_reference(
-                    inproceedings, exclude_citation_id=citation_id
-                )
-                citation_repository.update_inproceedings(
-                    citation_id, inproceedings
-                )
-            elif reference_type_name == "online":
-                online = util.create_online_citation(request.form)
-                util.validate_reference(online, exclude_citation_id=citation_id)
-                citation_repository.update_online(citation_id, online)
-            else:
-                raise util.UserInputError("Tuntematon viitetyyppi!")
+            _update_citation(citation_id, reference_type_name, request.form)
         except util.UserInputError as error:
             return str(error), 400
 
@@ -263,7 +245,7 @@ def add_tag():
     except util.UserInputError as error:
         return str(error), 400
     except IntegrityError:
-        return "Tagi on jo olemassa.", 400
+        return "Tägi on jo olemassa.", 400
 
     return redirect("/tags")
 
@@ -272,7 +254,7 @@ def add_tag():
 def delete_tag():
     tag_id = request.form.get("tag_id")
     if not tag_id:
-        return "Tagi ei ole valittu.", 400
+        return "Tägiä ei ole valittu.", 400
 
     citation_repository.delete_tag(tag_id)
     return redirect("/tags")
@@ -281,9 +263,6 @@ def delete_tag():
 @app.route("/download/references.bib")
 def download_references_bibtex():
     selected_tag = request.args.get("tag")
-    references = citation_repository.get_all_citations()
-    bibtex_file = create_bibtex_file(references)
-
     if selected_tag:
         references = citation_repository.get_citations_by_tag(selected_tag)
     else:

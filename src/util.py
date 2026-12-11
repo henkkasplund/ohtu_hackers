@@ -12,7 +12,7 @@ COLUMN_LABELS = {
     "year": "Vuosi",
     "publication": "Julkaisu",
     "type": "Tyyppi",
-    "tag": "Tagi",
+    "tag": "Tägi",
     "comment": "Kommentti",
 }
 DEFAULT_COLUMNS = ["author", "title", "year", "publication", "type", "tag"]
@@ -24,103 +24,57 @@ class UserInputError(Exception):
 
 def validate_tag(tag_name):
     if not tag_name or not tag_name.strip():
-        raise UserInputError("Tagin nimi ei voi olla tyhjä.")
+        raise UserInputError("Tägin nimi ei voi olla tyhjä.")
 
     tag_name = " ".join(tag_name.split())
     if citation_repository.tag_exists(tag_name):
-        raise UserInputError("Tagi on jo olemassa.")
+        raise UserInputError("Tägi on jo olemassa.")
 
     return tag_name
 
 
 def create_book_citation(form_data):
-    citation_key = form_data.get("citation_key", "").strip()
-    tag = form_data.get("tag_name", "").strip()
-    author = form_data.get("author", "").strip()
-    title = form_data.get("title", "").strip()
-    year = form_data.get("year", "").strip()
-    publisher = form_data.get("publisher", "").strip()
-    comment = form_data.get("comment", "").strip()
-
-    return Citation(
-        citation_key=citation_key,
-        tag=tag,
-        author=author,
-        title=title,
-        year=year,
-        reference_type_name="book",
-        publisher=publisher,
-        comment=comment,
-    )
+    return create_citation(form_data, "book")
 
 
 def create_article_citation(form_data):
-    citation_key = form_data.get("citation_key", "").strip()
-    tag = form_data.get("tag_name", "").strip()
-    author = form_data.get("author", "").strip()
-    title = form_data.get("title", "").strip()
-    year = form_data.get("year", "").strip()
-    journal = form_data.get("journal", "").strip()
-    volume = form_data.get("volume", "").strip()
-    pages = form_data.get("pages", "").strip()
-    comment = form_data.get("comment", "").strip()
-
-    return Citation(
-        citation_key=citation_key,
-        tag=tag,
-        author=author,
-        title=title,
-        year=year,
-        reference_type_name="article",
-        journal=journal,
-        volume=volume,
-        pages=pages,
-        comment=comment,
-    )
+    return create_citation(form_data, "article")
 
 
 def create_inproceedings_citation(form_data):
-    citation_key = form_data.get("citation_key", "").strip()
-    tag = form_data.get("tag_name", "").strip()
-    author = form_data.get("author", "").strip()
-    title = form_data.get("title", "").strip()
-    year = form_data.get("year", "").strip()
-    booktitle = form_data.get("booktitle", "").strip()
-    comment = form_data.get("comment", "").strip()
-
-    return Citation(
-        citation_key=citation_key,
-        tag=tag,
-        author=author,
-        title=title,
-        year=year,
-        reference_type_name="inproceedings",
-        booktitle=booktitle,
-        comment=comment,
-    )
+    return create_citation(form_data, "inproceedings")
 
 
 def create_online_citation(form_data):
-    citation_key = form_data.get("citation_key", "").strip()
-    tag = form_data.get("tag_name", "").strip()
-    author = form_data.get("author", "").strip()
-    title = form_data.get("title", "").strip()
-    year = form_data.get("year", "").strip()
-    url = form_data.get("url", "").strip()
-    urldate = form_data.get("urldate", "").strip()
-    comment = form_data.get("comment", "").strip()
+    return create_citation(form_data, "online")
 
-    return Citation(
-        citation_key=citation_key,
-        tag=tag,
-        author=author,
-        title=title,
-        year=year,
-        reference_type_name="online",
-        url=url,
-        urldate=urldate,
-        comment=comment,
+
+def create_citation(form_data, reference_type_name):
+    common_fields = ("citation_key", "author", "title", "year")
+    values = {
+        field: form_data.get(field, "").strip()
+        for field in common_fields
+    }
+    values.update({
+        "tag": form_data.get("tag_name", "").strip(),
+        "comment": form_data.get("comment", "").strip(),
+        "reference_type_name": reference_type_name,
+    })
+
+    type_fields = (
+        "publisher",
+        "journal",
+        "volume",
+        "pages",
+        "booktitle",
+        "url",
+        "urldate",
     )
+    values.update({
+        field: form_data.get(field, "").strip()
+        for field in type_fields
+    })
+    return Citation(**values)
 
 
 def validate_volume_and_pages(citation):

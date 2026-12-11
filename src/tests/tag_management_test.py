@@ -110,7 +110,7 @@ class TestTagManagement(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("Tagi on jo olemassa.".encode(), response.data)
+        self.assertIn("Tägi on jo olemassa.".encode(), response.data)
 
     def test_delete_tag_deletes_selected_tag_and_redirects(self):
         with patch("app.citation_repository.delete_tag") as delete_tag:
@@ -142,7 +142,7 @@ class TestTagValidation(unittest.TestCase):
     def test_empty_tag_is_rejected_without_database_lookup(self, tag_exists):
         for value in (None, "", "   "):
             with self.subTest(value=value), self.assertRaisesRegex(
-                UserInputError, "Tagin nimi ei voi olla tyhjä."
+                UserInputError, "Tägin nimi ei voi olla tyhjä."
             ):
                 validate_tag(value)
 
@@ -150,7 +150,7 @@ class TestTagValidation(unittest.TestCase):
 
     @patch("util.citation_repository.tag_exists", return_value=True)
     def test_existing_tag_is_rejected(self, tag_exists):
-        with self.assertRaisesRegex(UserInputError, "Tagi on jo olemassa."):
+        with self.assertRaisesRegex(UserInputError, "Tägi on jo olemassa."):
             validate_tag("  Research   Methods ")
 
         tag_exists.assert_called_once_with("Research Methods")
