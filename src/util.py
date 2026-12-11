@@ -33,14 +33,6 @@ def validate_tag(tag_name):
     return tag_name
 
 
-def validate_todo(content):
-    if len(content) < 5:
-        raise UserInputError("Todo content length must be greater than 4")
-
-    if len(content) > 100:
-        raise UserInputError("Todo content length must be smaller than 100")
-
-
 def create_book_citation(form_data):
     citation_key = form_data.get("citation_key", "").strip()
     tag = form_data.get("tag_name", "").strip()
