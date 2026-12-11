@@ -124,8 +124,6 @@ def add_reference():
     if selected_tag not in {tag.name for tag in tags}:
         selected_tag = None
     selected_type = request.args.get("reference_type_name")
-    if selected_tag is None and selected_type and tags:
-        selected_tag = tags[0].name
     return render_template(
         "add_reference.html",
         reference_types=reference_types,

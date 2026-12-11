@@ -7,6 +7,7 @@ Test Setup        Reset Application
 *** Test Cases ***
 Import DOI With URL Prefix Normalizes And Prefills Form
     Go To    ${HOME_URL}/add_reference
+    Choose Reference Tag    Gradu
     Fill Text    input#doi    https://doi.org/10.1145/3479592
     Click    form[action="/import_doi"] button[type="submit"]
 
@@ -18,14 +19,16 @@ Import DOI With URL Prefix Normalizes And Prefills Form
 
 Nonexistent DOI Shows Error Message
     Go To    ${HOME_URL}/add_reference
+    Choose Reference Tag    Gradu
     Fill Text    input#doi    10.1000/nonexistent-doi-999999999
     Click    form[action="/import_doi"] button[type="submit"]
 
-    Get Url    ==    ${HOME_URL}/add_reference
+    Get Url    ==    ${HOME_URL}/add_reference?tag_name=Gradu
     Get Text    body    *=    DOI-tunnistetta ei löytynyt.
 
 Import Book DOI Prefills Book Fields
     Go To    ${HOME_URL}/add_reference
+    Choose Reference Tag    Gradu
     Fill Text    input#doi    10.1007/978-3-030-58799-4
     Click    form[action="/import_doi"] button[type="submit"]
 

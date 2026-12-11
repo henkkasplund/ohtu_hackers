@@ -183,7 +183,7 @@ Search Uses Only Visible Columns
 *** Keywords ***
 Create Sample Book Citation
     [Arguments]    ${key}    ${author}    ${title}    ${year}    ${publisher}    ${tag}
-    Go To    ${HOME_URL}/add_reference?reference_type_name=book
+    Go To    ${HOME_URL}/add_reference?tag_name=${tag}&reference_type_name=book
     Fill Text    input[name="citation_key"]    ${key}
     Select Options By    select[name="tag_name"]    value    ${tag}
     Fill Text    input[name="author"]    ${author}
