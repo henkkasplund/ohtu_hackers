@@ -1,3 +1,7 @@
+## Ryhmän jäsenet:
+Teemu Möttönen, Leonid Gradov, Aki Kleemola, Kerkko Kuokkanen, Henrik Asplund
+
+
 ## Kohdatut ongelmat
 
 
