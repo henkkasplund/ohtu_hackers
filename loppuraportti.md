@@ -11,7 +11,7 @@ Teemu Möttönen, Leonid Gradov, Aki Kleemola, Kerkko Kuokkanen, Henrik Asplund
 + Tehtävien jako ensimmäisessä sprintissä ei oltu jaettu tasaisesti, vaan sprintin aikana tehtäviä lisättiin jolloin kaikki saivat tehtäviä.
 + backlogin käyttö vähän sekavaa koko projektin ajan. 
 + kommunikaatio aluksi takkuili, ryhmächatissä oli hiljaista mikä aiheutti myös sen ettei tiedetty mistä lähdetään liikkeelle. 
-+ Githubissa meillä oli ongelmia käyttöoikeuksien takia.
++ Githubissa meillä oli ongelmia käyttöoikeuksien takia. Projektin alussa oletimme että GitHub Projects kuuluu suoraan sovelluksen repositorioon, mutta sitten kun siihen lisättiin issue:ita niin ne luotiin toiseen repositorioon, johon kaikilla ryhmänjäsenillä ei ollut kirjoitusoikeutta. Ongelma ratkesi lopulta siirtämällä issuet oikeaan repoon ja asettamalla projektin asetuksista sovelluksen repositorio oletukseksi. 
 + Konfliktien ratkominen, kun useampi tekijä muokannut samaa koodia ja mitään ei olti vielä mergetty.
 
 ## Hyvin sujuneet ja parannettavat asiat
