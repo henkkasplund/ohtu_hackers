@@ -28,6 +28,6 @@ Teemu Möttönen, Leonid Gradov, Aki Kleemola, Kerkko Kuokkanen, Henrik Asplund
 
 + Opimme käyttämään Githubia paremmin, pull requestien käyttöä, ja branchien käyttöä.
 + Voisi kurssilla käyttää eri työkaluja kuin githubin backlogia. Tuntui vaikealta lisätä sub-tasks, varsinkin kun ei voinut suoraan lisätä niitä taskeiksi ja laittaa tiettyä label jotta menisi oikeaan sprinttiin suoraan.
-+ Opimme korjaamaan konfliktien ratkaisua, kun useampi tekijä muokannut samaa koodia ja mitään ei oltu vielä mergetty.
++ Opimme ratkaisemaan konflikteja, jotka ilmeni kun useampi tekijä oli muokannut samaa koodia ja mitään ei oltu vielä mergetty.
 + Opimme käyttämään OKD-klusteria ja sen käyttöä.
 + Opimme ryhmässä työskentelemään ohjelmoinnin parissa, jakamaan tehtäviä tasaisesti ja suunnittelemaan niihin kuluvan ajan, ainakin tähän projektiin.
