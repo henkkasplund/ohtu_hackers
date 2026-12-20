@@ -12,7 +12,7 @@ Teemu Möttönen, Leonid Gradov, Aki Kleemola, Kerkko Kuokkanen, Henrik Asplund
 + Backlogin käyttö oli vähän sekavaa koko projektin ajan. Ero user storyn ja taskin, sekä labelin, typen ja tyypin välillä, ei ollut aina niin selkeä. Backlogin filter myös vaihteli projektin aikana, kun siihen tallennetut muutokset koski kaikkia käyttäjiä. 
 + kommunikaatio aluksi takkuili, ryhmächatissä oli hiljaista mikä aiheutti myös sen ettei tiedetty mistä lähdetään liikkeelle. 
 + Githubissa meillä oli ongelmia käyttöoikeuksien takia. Projektin alussa oletimme että GitHub Projects kuuluu suoraan sovelluksen repositorioon, mutta sitten kun siihen lisättiin issue:ita niin ne luotiin toiseen repositorioon, johon kaikilla ryhmänjäsenillä ei ollut kirjoitusoikeutta. Ongelma ratkesi lopulta siirtämällä issuet oikeaan repoon ja asettamalla projektin asetuksista sovelluksen repositorio oletukseksi. 
-+ Konfliktien ratkominen, kun useampi tekijä muokannut samaa koodia ja mitään ei olti vielä mergetty.
++ Konfliktien ratkominen, kun useampi tekijä oli muokannut samaa koodia ja mitään ei oltu vielä mergetty.
 
 ## Hyvin sujuneet ja parannettavat asiat
 
