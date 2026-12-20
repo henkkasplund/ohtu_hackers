@@ -3,6 +3,9 @@
 # ohtu_hackers
 ohtu 2026 miniproject
 
+## Loppuraportti
+[Raportti projektin kulusta](https://github.com/henkkasplund/ohtu_hackers/blob/main/loppuraportti.md)
+
 ## Pelisäännöt
 
 [Ryhmän pelisäännöt](pelisaannot.md)
