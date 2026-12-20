@@ -27,6 +27,7 @@ Teemu Möttönen, Leonid Gradov, Aki Kleemola, Kerkko Kuokkanen, Henrik Asplund
 ## mitä opimme, olisimme halunneet oppia ja turhalta tuntuvat asiat
 
 + Opimme käyttämään Githubia paremmin, pull requestien käyttöä, ja branchien käyttöä.
++ Opimme että Github Projects on repositosta erillinen kokonaisuus, joka voi sisältää issueita monesta eri repositoriosta. 
 + Voisi kurssilla käyttää eri työkaluja kuin githubin backlogia. Tuntui vaikealta lisätä sub-tasks, varsinkin kun ei voinut suoraan lisätä niitä taskeiksi ja laittaa tiettyä label jotta menisi oikeaan sprinttiin suoraan.
 + Opimme ratkaisemaan konflikteja, jotka ilmeni kun useampi tekijä oli muokannut samaa koodia ja mitään ei oltu vielä mergetty.
 + Opimme käyttämään OKD-klusteria ja sen käyttöä.
